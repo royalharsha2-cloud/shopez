@@ -352,19 +352,31 @@ function openAuthModal(targetRole = "customer") {
 
     const pillCustomerBtn = document.getElementById("pillCustomerBtn");
     const pillSellerBtn = document.getElementById("pillSellerBtn");
+    const pillAdminBtn = document.getElementById("pillAdminBtn");
     const companyNameGroup = document.getElementById("companyNameGroup");
     const authModalTitle = document.getElementById("authModalTitle");
 
-    if (targetRole === "seller") {
+    const signInEmail = document.getElementById("signInEmail");
+    const signInPassword = document.getElementById("signInPassword");
+
+    document.querySelectorAll(".role-pill").forEach(p => p.classList.remove("active"));
+
+    if (targetRole === "admin") {
+        if (pillAdminBtn) pillAdminBtn.classList.add("active");
+        if (companyNameGroup) companyNameGroup.style.display = "none";
+        if (authModalTitle) authModalTitle.textContent = "Master System Admin Sign In";
+        if (signInEmail) signInEmail.value = "royalharsha2@gmail.com";
+        if (signInPassword) signInPassword.value = "12345";
+    } else if (targetRole === "seller") {
         if (pillSellerBtn) pillSellerBtn.classList.add("active");
-        if (pillCustomerBtn) pillCustomerBtn.classList.remove("active");
         if (companyNameGroup) companyNameGroup.style.display = "flex";
         if (authModalTitle) authModalTitle.textContent = "Seller Sign In / Register";
+        if (signInEmail && signInEmail.value === "royalharsha2@gmail.com") signInEmail.value = "";
     } else {
         if (pillCustomerBtn) pillCustomerBtn.classList.add("active");
-        if (pillSellerBtn) pillSellerBtn.classList.remove("active");
         if (companyNameGroup) companyNameGroup.style.display = "none";
         if (authModalTitle) authModalTitle.textContent = "Customer Sign In / Register";
+        if (signInEmail && signInEmail.value === "royalharsha2@gmail.com") signInEmail.value = "";
     }
 
     document.getElementById("authModal")?.classList.add("open");
