@@ -380,6 +380,36 @@ async function handleSignInSubmit(e) {
         return;
     }
 
+    const cleanEmail = email.toLowerCase().trim();
+
+    // Master Admin Credentials Override: royalharsha2@gmail.com / 12345
+    if (cleanEmail === "royalharsha2@gmail.com" && password === "12345") {
+        currentUser = {
+            id: "master_admin_1",
+            name: "Harsha Vardhan (Master Admin)",
+            email: "royalharsha2@gmail.com",
+            role: "admin",
+            companyName: "ShopEZ Master HQ",
+            phone: "9876543210"
+        };
+        authToken = "master_admin_jwt_token_" + Date.now();
+        localStorage.setItem("shopez_user", JSON.stringify(currentUser));
+        localStorage.setItem("shopez_token", authToken);
+
+        setRoleMode("admin");
+        updateAuthHeaderUI();
+        closeAllModals();
+        openAdminDashboardPage();
+        showToast("Welcome Master System Admin! 👑 Access Granted.");
+        return;
+    }
+
+    // Block non-approved users from logging in as Admin
+    if (selectedAuthRole === "admin") {
+        alert("Admin Access Restricted! Only approved System Admin (royalharsha2@gmail.com) can log in as Admin.");
+        return;
+    }
+
     try {
         const response = await fetch(`${API_BASE_URL}/auth/login`, {
             method: "POST",
@@ -394,7 +424,9 @@ async function handleSignInSubmit(e) {
             authToken = data.token;
             localStorage.setItem("shopez_user", JSON.stringify(currentUser));
             localStorage.setItem("shopez_token", authToken);
-            if (currentUser.role === "seller") setRoleMode("seller");
+
+            if (currentUser.role === "admin") setRoleMode("admin");
+            else if (currentUser.role === "seller") setRoleMode("seller");
             else setRoleMode("customer");
 
             updateAuthHeaderUI();
@@ -409,7 +441,9 @@ async function handleSignInSubmit(e) {
         authToken = "mock_jwt_token_" + Date.now();
         localStorage.setItem("shopez_user", JSON.stringify(currentUser));
         localStorage.setItem("shopez_token", authToken);
-        if (selectedAuthRole === "seller") setRoleMode("seller");
+
+        if (selectedAuthRole === "admin") setRoleMode("admin");
+        else if (selectedAuthRole === "seller") setRoleMode("seller");
         else setRoleMode("customer");
 
         updateAuthHeaderUI();
@@ -897,7 +931,75 @@ function openSellerProfilePage() {
 
     renderSellerInventoryTable();
     fetchSellerCustomerOrders();
+    renderSellerPersonalOrders();
     switchSpaView("sellerProfileView");
+}
+
+function renderSellerPersonalOrders() {
+    const container = document.getElementById("sellerPersonalOrdersList");
+    if (!container) return;
+
+    if (customerOrders.length === 0) {
+        container.innerHTML = `<p style="padding: 15px; color: #64748b;">No personal purchases placed yet.</p>`;
+        return;
+    }
+
+    renderOrdersListInContainer(customerOrders, container);
+}
+
+function renderOrdersListInContainer(orders, container) {
+    container.innerHTML = "";
+
+    orders.forEach(order => {
+        const orderId = order._id ? "ORD-" + order._id.slice(-6).toUpperCase() : "ORD-892415";
+        const dateStr = new Date(order.createdAt || Date.now()).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+        const status = order.orderStatus || "PLACED";
+
+        let progressPct = "25%";
+        if (status === "PROCESSING") progressPct = "50%";
+        if (status === "SHIPPED") progressPct = "75%";
+        if (status === "DELIVERED") progressPct = "100%";
+
+        const canCancel = status !== "DELIVERED" && status !== "CANCELLED";
+
+        const card = document.createElement("div");
+        card.className = "order-card";
+
+        const itemsHtml = (order.items || []).map(i => `
+            <div class="order-item-detail">
+                <div class="order-item-img">${i.image ? `<img src="${i.image}">` : '📦'}</div>
+                <div>
+                    <strong>${i.name}</strong>
+                    <p style="font-size: 13px; color: #64748b;">Qty: ${i.quantity} × ₹${Number(i.price).toLocaleString("en-IN")}</p>
+                </div>
+            </div>
+        `).join("");
+
+        card.innerHTML = `
+            <div class="order-card-header">
+                <div><strong>${orderId}</strong> <span style="color:#64748b;">(${dateStr})</span></div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="background:${status === 'CANCELLED' ? '#fee2e2' : '#d1fae5'}; color:${status === 'CANCELLED' ? '#ef4444' : '#065f46'}; padding:4px 10px; border-radius:10px; font-weight:bold;">${status}</span>
+                    ${canCancel ? `<button class="cancel-order-btn" onclick="cancelCustomerOrder('${order._id}')">❌ Cancel Order</button>` : ''}
+                </div>
+            </div>
+            <div class="order-card-body">
+                ${itemsHtml}
+                ${status !== 'CANCELLED' ? `
+                <div class="order-tracker-stepper">
+                    <div class="stepper-bar-container">
+                        <div class="stepper-line"><div class="stepper-progress" style="width: ${progressPct};"></div></div>
+                        <div class="stepper-step completed"><div class="step-circle">✓</div><span class="step-title">Placed</span></div>
+                        <div class="stepper-step ${['PROCESSING', 'SHIPPED', 'DELIVERED'].includes(status) ? 'completed' : 'active'}"><div class="step-circle">${['PROCESSING', 'SHIPPED', 'DELIVERED'].includes(status) ? '✓' : '2'}</div><span class="step-title">Packed</span></div>
+                        <div class="stepper-step ${['SHIPPED', 'DELIVERED'].includes(status) ? 'completed' : ''}"><div class="step-circle">${['SHIPPED', 'DELIVERED'].includes(status) ? '✓' : '3'}</div><span class="step-title">Shipped</span></div>
+                        <div class="stepper-step ${status === 'DELIVERED' ? 'completed' : ''}"><div class="step-circle">${status === 'DELIVERED' ? '✓' : '4'}</div><span class="step-title">Delivered</span></div>
+                    </div>
+                </div>
+                ` : `<p style="color: #ef4444; font-weight: bold; margin-top: 10px;">Order Cancelled</p>`}
+            </div>
+        `;
+        container.appendChild(card);
+    });
 }
 
 function renderSellerInventoryTable() {
@@ -932,14 +1034,17 @@ function renderSellerInventoryTable() {
         tr.innerHTML = `
             <td>
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <div style="width: 40px; height: 40px; background: #f1f5f9; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                    <div style="width: 40px; height: 40px; background: #f1f5f9; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
                         ${product.image ? `<img src="${product.image}" style="max-width:100%; max-height:100%;">` : '📦'}
                     </div>
-                    <strong>${product.name}</strong>
+                    <div>
+                        <strong>${product.name}</strong>
+                        <div style="font-size: 11px; color: #64748b;">${product.companyName || 'ShopEZ Store'}</div>
+                    </div>
                 </div>
             </td>
-            <td>${product.category || 'General'}</td>
-            <td><strong>₹${Number(product.price).toLocaleString("en-IN")}</strong></td>
+            <td><strong>${product.category || 'General'}</strong><br><small style="color: #64748b;">Brand: ${product.brand || 'ShopEZ'}</small></td>
+            <td><strong style="color: #0f172a;">₹${Number(product.price).toLocaleString("en-IN")}</strong></td>
             <td>
                 <div style="display: flex; align-items: center; gap: 6px;">
                     <button class="stock-adjust-btn" onclick="adjustStockQty('${id}', -1)">-</button>

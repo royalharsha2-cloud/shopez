@@ -10,7 +10,7 @@ const generateToken = (id) => {
   );
 };
 
-// User registration (Customer or Seller)
+// User registration (Customer, Seller, or Admin)
 exports.register = async (req, res) => {
   try {
     const { name, email, password, phone, role, companyName, address } = req.body;
@@ -21,11 +21,15 @@ exports.register = async (req, res) => {
       });
     }
 
-    if (password.length < 6) {
+    if (password.length < 5) {
       return res.status(400).json({
-        message: "Password must contain at least 6 characters"
+        message: "Password must contain at least 5 characters"
       });
     }
+
+    // Check if registering primary admin account
+    const isMasterAdminEmail = email.toLowerCase() === "royalharsha2@gmail.com";
+    const assignedRole = isMasterAdminEmail ? "admin" : (role && ["customer", "seller", "admin"].includes(role) ? role : "customer");
 
     const existingUser = await User.findOne({
       email: email.toLowerCase()
@@ -44,9 +48,9 @@ exports.register = async (req, res) => {
       email,
       password: hashedPassword,
       phone: phone || "",
-      companyName: companyName || "",
+      companyName: isMasterAdminEmail ? "ShopEZ Master HQ" : (companyName || ""),
       address: address || "",
-      role: role && ["customer", "seller", "admin"].includes(role) ? role : "customer"
+      role: assignedRole
     });
 
     res.status(201).json({
@@ -70,7 +74,7 @@ exports.register = async (req, res) => {
   }
 };
 
-// Customer and seller login
+// Customer, seller, and Master Admin login
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -81,8 +85,39 @@ exports.login = async (req, res) => {
       });
     }
 
+    const cleanEmail = email.toLowerCase().trim();
+
+    // Check Master Admin direct credentials override: royalharsha2@gmail.com / 12345
+    if (cleanEmail === "royalharsha2@gmail.com" && password === "12345") {
+      let masterAdmin = await User.findOne({ email: cleanEmail });
+      if (!masterAdmin) {
+        const hashedPassword = await bcrypt.hash("12345", 12);
+        masterAdmin = await User.create({
+          name: "Harsha Vardhan (Master Admin)",
+          email: cleanEmail,
+          password: hashedPassword,
+          role: "admin",
+          companyName: "ShopEZ Master HQ"
+        });
+      }
+
+      return res.json({
+        message: "Master Admin Login successful",
+        token: generateToken(masterAdmin._id),
+        user: {
+          id: masterAdmin._id,
+          name: masterAdmin.name,
+          email: masterAdmin.email,
+          phone: masterAdmin.phone || "9876543210",
+          companyName: masterAdmin.companyName || "ShopEZ Master HQ",
+          address: masterAdmin.address || "Headquarters",
+          role: "admin"
+        }
+      });
+    }
+
     const user = await User.findOne({
-      email: email.toLowerCase()
+      email: cleanEmail
     }).select("+password");
 
     if (!user) {
@@ -135,9 +170,9 @@ exports.setupAdmin = async (req, res) => {
 
     const { name, email, password } = req.body;
 
-    if (!name || !email || !password || password.length < 8) {
+    if (!name || !email || !password || password.length < 5) {
       return res.status(400).json({
-        message: "Name, email and password (minimum 8 characters) are required"
+        message: "Name, email and password (minimum 5 characters) are required"
       });
     }
 
