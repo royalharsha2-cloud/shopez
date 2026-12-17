@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopEZ - E-Commerce & Inventory Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Top Announcement Banner -->
+<div class="top-announcement">
+    <span>✨ <strong>NEXT-GEN SHOPPING FESTIVAL LIVE!</strong> Get 10% Instant Cashbacks + Free Express Shipping on All Orders! ⚡</span>
+</div>
+
+<!-- Header Navbar -->
+<header class="navbar" id="mainHeader" style="display: none;">
+    <div class="nav-left">
+        <a href="#" class="logo" id="headerLogoLink">
+            Shop<span>EZ</span><span class="pro-badge">PRO</span>
+        </a>
+        <div class="delivery-location" id="locationBtn">
+            <span class="loc-icon">📍</span>
+            <div class="loc-text">
+                <span class="loc-sub">Deliver to</span>
+                <span class="loc-main" id="headerLocText">India 🇮🇳 560001</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Box with Live Auto-Suggestions Dropdown -->
+    <div class="search-box-container">
+        <div class="search-box">
+            <select id="searchCategorySelect" class="search-cat-select" aria-label="Select Category">
+                <option value="All">All Categories</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Fashion">Fashion</option>
+                <option value="Accessories">Accessories</option>
+                <option value="Home">Home</option>
+            </select>
+            <input type="text" id="searchInput" aria-label="Search for products" placeholder="Search products, brands and inventory..." autocomplete="off">
+            <button id="searchBtn" aria-label="Search">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
+        </div>
+        <div class="search-suggestions-dropdown" id="searchSuggestionsBox"></div>
+    </div>
+
+    <div class="nav-right">
+        <!-- Mode Indicator Badge -->
+        <button class="nav-btn role-switch-btn" id="openRoleChooserBtn">
+            <span class="icon" id="roleBadgeIcon">🛍️</span> <span id="roleBadgeText">Customer Mode</span>
+        </button>
+
+        <!-- Seller Actions (Visible in Seller Mode) -->
+        <button class="nav-btn seller-dash-btn" id="openSellerDashboardNavBtn" style="display: none; background: #6366f1; color: white;">
+            <span class="icon">🏢</span> Seller Dashboard
+        </button>
+
+        <!-- User Account Dropdown -->
+        <div class="user-dropdown-container">
+            <button class="nav-btn login-btn" id="authNavBtn">
+                <span class="icon">👤</span> <span id="authBtnText">Sign In</span>
+            </button>
+            <div class="user-dropdown-menu" id="userDropdownMenu">
+                <div class="dropdown-header" id="dropdownUserHeader">
+                    <strong>Guest User</strong>
+                    <small>Sign in to view profile & orders</small>
+                </div>
+                <hr>
+                <a href="#" id="menuProfileBtn"><span class="icon">👤</span> Profile & Account</a>
+                <a href="#" id="menuOrdersBtn" class="customer-only"><span class="icon">📦</span> My Orders & Tracking</a>
+                <a href="#" id="menuWishlistBtn" class="customer-only"><span class="icon">❤️</span> My Wishlist</a>
+                <hr>
+                <a href="#" id="menuLogoutBtn" style="color: #ef4444;"><span class="icon">🚪</span> Exit / Sign Out</a>
+            </div>
+        </div>
+
+        <button class="nav-btn wishlist-btn customer-only" id="wishlistHeaderBtn">
+            <span class="icon">❤️</span> Wishlist
+            <span class="cart-badge" id="wishlistCount">0</span>
+        </button>
+
+        <button class="nav-btn cart-btn customer-only" id="cartBtn">
+            <span class="icon">🛒</span> Cart
+            <span class="cart-badge" id="cartCount">0</span>
+        </button>
+    </div>
+</header>
+
+<!-- VIEW 0: FIRST STARTING LANDING & LOGIN SELECTION PAGE (Strict 3 Portal Entry Cards) -->
+<section class="spa-view active" id="landingView">
+    <div class="landing-hero">
+        <div class="landing-logo">Shop<span>EZ</span> PRO</div>
+        <span class="slide-tag">ENTERPRISE E-COMMERCE & INVENTORY PORTAL</span>
+        <h1>Welcome to ShopEZ Portal</h1>
+        <p>Please select your account portal to sign in and enter the store:</p>
+
+        <div class="landing-cards-grid">
+            <!-- Customer Card -->
+            <div class="landing-card" id="cardCustomerAuth">
+                <div class="landing-card-icon">🛍️</div>
+                <h3>Customer / Buyer Login</h3>
+                <p>Sign in or register as a customer to shop flagship deals, save wishlist items, checkout securely, and track live deliveries.</p>
+                <button class="landing-card-btn btn-cust">Customer Sign In / Register ➔</button>
+            </div>
+
+            <!-- Seller Card -->
+            <div class="landing-card" id="cardSellerAuth">
+                <div class="landing-card-icon">🏢</div>
+                <h3>Seller & Shop Admin Portal</h3>
+                <p>Sign in or register your Shop / Company Name to manage store inventory, stock quantities, and customer order tracking.</p>
+                <button class="landing-card-btn btn-seller">Seller Sign In / Register ➔</button>
+            </div>
+
+            <!-- Guest Card -->
+            <div class="landing-card" id="cardGuestBrowse">
+                <div class="landing-card-icon">👁️</div>
+                <h3>Browse Store as Guest</h3>
+                <p>Explore the full store catalog, product search, and view specifications. (Sign in required at checkout to place order).</p>
+                <button class="landing-card-btn btn-guest">Continue as Guest 🛒</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- VIEW 1: STOREFRONT & PRODUCTS CATALOG -->
+<section class="spa-view" id="storeView">
+    <nav class="category-strip">
+        <div class="cat-item active" data-category="All">
+            <span class="cat-img">✨</span>
+            <span class="cat-title">Featured Deals</span>
+        </div>
+        <div class="cat-item" data-category="Electronics">
+            <span class="cat-img">💻</span>
+            <span class="cat-title">Mobiles & Tech</span>
+        </div>
+        <div class="cat-item" data-category="Fashion">
+            <span class="cat-img">👟</span>
+            <span class="cat-title">Apparel & Shoes</span>
+        </div>
+        <div class="cat-item" data-category="Accessories">
+            <span class="cat-img">⌚</span>
+            <span class="cat-title">Watches & Gear</span>
+        </div>
+        <div class="cat-item" data-category="Home">
+            <span class="cat-img">💡</span>
+            <span class="cat-title">Home Decor</span>
+        </div>
+    </nav>
+
+    <main class="main-container">
+        <!-- Hero Promotional Carousel -->
+        <section class="hero-carousel">
+            <div class="carousel-slide active" style="background: linear-gradient(135deg, #0f172a, #1e293b, #334155);">
+                <div class="slide-content">
+                    <span class="slide-tag">PREMIUM LUXURY SELECTION</span>
+                    <h1>Next-Gen Smartphones & Laptops</h1>
+                    <p>Flat 40% OFF + Official Brand Warranty & Express Delivery</p>
+                    <a href="#products" class="slide-btn">Explore Collection ➔</a>
+                </div>
+                <div class="slide-image">📱💻</div>
+            </div>
+            <div class="carousel-slide" style="background: linear-gradient(135deg, #312e81, #4338ca, #6366f1);">
+                <div class="slide-content">
+                    <span class="slide-tag">EXCLUSIVE FASHION DROPS</span>
+                    <h1>Designer Sneakers & Accessories</h1>
+                    <p>Up to 60% OFF on Top International & Heritage Brands</p>
+                    <a href="#products" class="slide-btn">Shop Fashion ➔</a>
+                </div>
+                <div class="slide-image">👟👕</div>
+            </div>
+            <div class="carousel-slide" style="background: linear-gradient(135deg, #064e3b, #047857, #10b981);">
+                <div class="slide-content">
+                    <span class="slide-tag">INTELLIGENT HOME & AUDIO</span>
+                    <h1>Noise Cancelling Audio & Gear</h1>
+                    <p>Immersive Sound, Smart Watch Health Tracking & Lighting</p>
+                    <a href="#products" class="slide-btn">Buy Audio ➔</a>
+                </div>
+                <div class="slide-image">🎧⌚</div>
+            </div>
+            <button class="carousel-prev" id="prevSlide">❮</button>
+            <button class="carousel-next" id="nextSlide">❯</button>
+            <div class="carousel-dots" id="carouselDots">
+                <span class="dot active"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </div>
+        </section>
+
+        <!-- Deals & Multi-Filter Controls Bar -->
+        <section class="deals-filter-bar">
+            <div class="deals-header">
+                <div class="deals-title">
+                    <h2 id="sectionTitle">⚡ Featured Marketplace Deals</h2>
+                    <div class="countdown-timer">
+                        <span class="timer-label">Flash Sale</span>
+                        <span class="timer-box" id="timerHours">05</span>:
+                        <span class="timer-box" id="timerMins">42</span>:
+                        <span class="timer-box" id="timerSecs">19</span>
+                    </div>
+                </div>
+
+                <!-- Price Range Filter & Multi-Sort -->
+                <div class="filter-controls-group">
+                    <div class="price-range-box">
+                        <span>Price Range (₹):</span>
+                        <input type="number" id="minPriceInput" aria-label="Minimum Price" placeholder="Min ₹" min="0" style="width: 85px;">
+                        <span>-</span>
+                        <input type="number" id="maxPriceInput" aria-label="Maximum Price" placeholder="Max ₹" min="0" style="width: 85px;">
+                    </div>
+
+                    <div class="sort-wrapper">
+                        <label for="sortSelect">Sort By:</label>
+                        <select id="sortSelect" class="sort-select">
+                            <option value="popular">Popularity / Featured</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="discount">Highest Discount</option>
+                            <option value="rating">Customer Rating</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div id="backendStatus" class="status-banner"></div>
+        </section>
+
+        <!-- Product Grid -->
+        <section class="section" id="products">
+            <div id="productGrid" class="product-grid">
+                <p class="loading-spinner">Loading ShopEZ Store Items...</p>
+            </div>
+        </section>
+    </main>
+</section>
+
+<!-- VIEW 2: DEDICATED FULL PRODUCT DETAIL PAGE -->
+<section class="spa-view" id="productDetailView">
+    <div class="pd-container">
+        <button class="back-btn" id="pdBackBtn">⬅ Back to Products Catalog</button>
+
+        <div class="pd-top-grid">
+            <!-- Multi-Photo Swipe Viewer -->
+            <div class="pd-gallery-box">
+                <div class="pd-main-viewer">
+                    <button class="pd-swipe-btn prev" id="pdImgPrev">❮</button>
+                    <div class="pd-img-display" id="pdMainImgDisplay">
+                        <!-- Main Image -->
+                    </div>
+                    <button class="pd-swipe-btn next" id="pdImgNext">❯</button>
+                </div>
+                <div class="pd-thumbnails-row" id="pdThumbnailsRow">
+                    <!-- Photo Thumbnails -->
+                </div>
+            </div>
+
+            <!-- Product Specs & Actions -->
+            <div class="pd-info-box" id="pdInfoBox">
+                <!-- Dynamic Content -->
+            </div>
+        </div>
+
+        <!-- Bank Offers & Discounts Strip -->
+        <div class="pd-offers-strip">
+            <h3>⚡ Available Offers & Bank Cashbacks</h3>
+            <ul class="offers-list">
+                <li>🏷️ <strong>Bank Offer:</strong> 10% Instant Discount on SBI & HDFC Credit Cards up to ₹1,500.</li>
+                <li>🏷️ <strong>UPI Offer:</strong> Extra ₹500 Cashback when paying via Google Pay / PhonePe / Paytm.</li>
+                <li>🏷️ <strong>Warranty:</strong> 1 Year Official Brand Warranty + 7 Days Replacement Guarantee.</li>
+            </ul>
+        </div>
+
+        <!-- Full Product Specs & Description -->
+        <div class="pd-specs-section">
+            <h3>📄 Product Specifications & Features</h3>
+            <p id="pdFullDescription">Detailed product specifications and highlights...</p>
+        </div>
+
+        <!-- Customer Ratings & Reviews Section -->
+        <div class="pd-reviews-section">
+            <h3>⭐ Customer Ratings & Reviews</h3>
+            <div class="reviews-summary-grid">
+                <div class="rating-big-box">
+                    <h1 id="pdBigRating">4.8</h1>
+                    <span>out of 5 stars</span>
+                    <p id="pdTotalReviewsCount">1,920 ratings</p>
+                </div>
+                <div class="rating-bars-box">
+                    <div class="rbar-row"><span>5 ★</span><div class="rbar-track"><div class="rbar-fill" style="width: 75%;"></div></div><span>75%</span></div>
+                    <div class="rbar-row"><span>4 ★</span><div class="rbar-track"><div class="rbar-fill" style="width: 15%;"></div></div><span>15%</span></div>
+                    <div class="rbar-row"><span>3 ★</span><div class="rbar-track"><div class="rbar-fill" style="width: 6%;"></div></div><span>6%</span></div>
+                    <div class="rbar-row"><span>2 ★</span><div class="rbar-track"><div class="rbar-fill" style="width: 2%;"></div></div><span>2%</span></div>
+                    <div class="rbar-row"><span>1 ★</span><div class="rbar-track"><div class="rbar-fill" style="width: 2%;"></div></div><span>2%</span></div>
+                </div>
+            </div>
+
+            <!-- Add Review Form (Customers Only) -->
+            <div id="addReviewFormContainer" class="customer-only-block" style="background: #f8fafc; padding: 18px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #e2e8f0;">
+                <h4 style="margin-bottom: 10px;">Post Your Verified Customer Review</h4>
+                <form id="submitReviewForm" style="display: flex; flex-direction: column; gap: 10px;">
+                    <select id="reviewRatingSelect" aria-label="Rating Stars" style="padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1; max-width: 200px;">
+                        <option value="5">5 Stars ★★★★★ (Excellent)</option>
+                        <option value="4">4 Stars ★★★★☆ (Good)</option>
+                        <option value="3">3 Stars ★★★☆☆ (Average)</option>
+                    </select>
+                    <textarea id="reviewCommentText" aria-label="Review Comment" rows="2" placeholder="Write your review experience with this product..." required style="padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1;"></textarea>
+                    <button type="submit" class="submit-btn" style="width: auto; align-self: flex-start; padding: 8px 18px;">Submit Review</button>
+                </form>
+            </div>
+
+            <div class="user-reviews-list" id="userReviewsList">
+                <div class="review-item">
+                    <div class="review-header">
+                        <strong>Vikram Sharma</strong>
+                        <span class="verified-badge">✔ Verified Buyer</span>
+                        <span style="color: #10b981; font-weight: bold; margin-left: 10px;">5.0 ★</span>
+                    </div>
+                    <p>Absolutely phenomenal product! Delivered next day, authentic brand warranty card inside. Highly recommended!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products Section -->
+        <div class="pd-related-section">
+            <h3>🛍️ Related & Similar Products</h3>
+            <div class="product-grid" id="relatedProductsGrid">
+                <!-- Related Cards -->
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- VIEW 3: DEDICATED CUSTOMER PROFILE PAGE (With Orders, Live Tracking, Cancellation & Wishlist) -->
+<section class="spa-view" id="userProfileView">
+    <div class="pd-container">
+        <div class="profile-header-card">
+            <div class="avatar-circle" id="custAvatarBig">H</div>
+            <div>
+                <h2 id="custNameBig">Customer Account</h2>
+                <p id="custEmailBig">customer@example.com</p>
+                <span class="badge-role">Verified Buyer Account</span>
+            </div>
+            <div style="margin-left: auto; display: flex; gap: 10px;">
+                <button class="back-btn" style="margin-bottom: 0;" onclick="switchSpaView('storeView')">Go to Storefront 🛒</button>
+                <button class="cancel-order-btn" onclick="handleLogout()" style="background: #fee2e2; color: #ef4444; border: 1px solid #f87171;">🚪 Sign Out</button>
+            </div>
+        </div>
+
+        <!-- Customer Profile Sections Grid -->
+        <div class="profile-sections-grid">
+            <!-- Customer Account Details -->
+            <div class="prof-card">
+                <h3>👤 Customer Details & Saved Address</h3>
+                <form id="custProfileForm" style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
+                    <div class="form-group">
+                        <label for="custProfilePhone">Mobile Phone Number</label>
+                        <input type="tel" id="custProfilePhone" placeholder="Enter mobile number">
+                    </div>
+                    <div class="form-group">
+                        <label for="custProfileAddress">Saved Delivery Address</label>
+                        <textarea id="custProfileAddress" rows="2" placeholder="Enter default delivery address..."></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Save Customer Details</button>
+                </form>
+            </div>
+
+            <!-- Customer Orders & Live Shipment Tracking with Cancellation -->
+            <div class="prof-card" style="grid-column: span 2;">
+                <h3>📦 My Orders & Live Shipment Tracking</h3>
+                <div id="custOrdersList">
+                    <!-- Orders Rendered Here -->
+                </div>
+            </div>
+
+            <!-- Customer Saved Wishlist -->
+            <div class="prof-card" style="grid-column: span 3;">
+                <h3>❤️ My Saved Wishlist Items</h3>
+                <div id="profileWishlistGrid" class="product-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-top: 15px;">
+                    <!-- Wishlist Items -->
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- VIEW 4: DEDICATED SELLER PROFILE & ANALYTICS DASHBOARD PAGE -->
+<section class="spa-view" id="sellerProfileView">
+    <div class="pd-container">
+        <div class="seller-header-card">
+            <div class="avatar-circle" style="background: #6366f1;" id="sellerAvatarBig">S</div>
+            <div>
+                <h2 id="sellerNameBig">Seller Admin</h2>
+                <h3 id="sellerCompanyBig" style="color: #6366f1; font-weight: 800;">Company: Royal Electronics Store</h3>
+                <p id="sellerEmailBig">seller@example.com</p>
+            </div>
+            <div style="margin-left: auto; display: flex; gap: 10px;">
+                <button class="submit-btn" id="sellerAddProdBtn" style="width: auto; padding: 10px 20px;">➕ Add Product</button>
+                <button class="cancel-order-btn" onclick="handleLogout()" style="background: #fee2e2; color: #ef4444; border: 1px solid #f87171;">🚪 Sign Out</button>
+            </div>
+        </div>
+
+        <!-- Sales & Stock Metrics Grid -->
+        <div class="analytics-cards-grid" style="margin: 20px 0;">
+            <div class="metric-card">
+                <span class="metric-label">Total Store Revenue</span>
+                <h2 class="metric-value" id="sDashSales">₹1,84,500</h2>
+                <span class="metric-trend green">↑ 18.5% Growth</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">My Listed Products</span>
+                <h2 class="metric-value" id="sDashProducts">8 Items</h2>
+                <span class="metric-trend blue">Active Inventory</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Low / Out of Stock Alert</span>
+                <h2 class="metric-value" id="sDashLowStock" style="color: #ef4444;">1 Item</h2>
+                <span class="metric-trend red">Needs Restock</span>
+            </div>
+        </div>
+
+        <!-- Out of Stock Warning Banner for Seller -->
+        <div id="sellerStockWarningBanner" style="display: none; background: #fef2f2; border: 2px dashed #ef4444; border-radius: 10px; padding: 18px 24px; margin-bottom: 25px;">
+            <h4 style="color: #991b1b; font-size: 16px; margin-bottom: 4px;">⚠️ Warning: Inventory Out of Stock Alert!</h4>
+            <p style="color: #b91c1c; font-size: 14px;" id="sellerStockWarningText">One or more of your listed products have 0 stock items remaining. Please update stock quantities to prevent order cancellation.</p>
+        </div>
+
+        <!-- Profit / Sales Visualization Charts Section (Bar Chart & Pie Chart) -->
+        <div class="profile-sections-grid" style="margin-bottom: 25px;">
+            <!-- Category Revenue Bar Chart -->
+            <div class="prof-card">
+                <h3>📊 Store Revenue by Category (Bar Chart)</h3>
+                <div class="chart-container" style="padding: 15px 0;">
+                    <div class="bar-chart-row">
+                        <span class="b-label">Electronics</span>
+                        <div class="b-track"><div class="b-fill" style="width: 85%; background: #6366f1;"></div></div>
+                        <span class="b-value">₹1,42,000</span>
+                    </div>
+                    <div class="bar-chart-row">
+                        <span class="b-label">Fashion</span>
+                        <div class="b-track"><div class="b-fill" style="width: 45%; background: #10b981;"></div></div>
+                        <span class="b-value">₹42,500</span>
+                    </div>
+                    <div class="bar-chart-row">
+                        <span class="b-label">Accessories</span>
+                        <div class="b-track"><div class="b-fill" style="width: 30%; background: #f59e0b;"></div></div>
+                        <span class="b-value">₹24,900</span>
+                    </div>
+                    <div class="bar-chart-row">
+                        <span class="b-label">Home</span>
+                        <div class="b-track"><div class="b-fill" style="width: 20%; background: #ec4899;"></div></div>
+                        <span class="b-value">₹12,490</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Health SVG Pie Chart -->
+            <div class="prof-card">
+                <h3>🥧 Inventory Stock Health (Pie Chart)</h3>
+                <div style="display: flex; align-items: center; justify-content: space-around; padding: 15px 0;">
+                    <svg width="140" height="140" viewBox="0 0 36 36" class="pie-chart-svg">
+                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#e2e8f0" stroke-width="4"/>
+                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#10b981" stroke-width="4" stroke-dasharray="70, 100"/>
+                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="20, 100" stroke-dashoffset="-70"/>
+                        <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#ef4444" stroke-width="4" stroke-dasharray="10, 100" stroke-dashoffset="-90"/>
+                    </svg>
+                    <div style="font-size: 13px; display: flex; flex-direction: column; gap: 8px;">
+                        <div><span style="color:#10b981; font-weight:bold;">●</span> In Stock (70%)</div>
+                        <div><span style="color:#f59e0b; font-weight:bold;">●</span> Low Stock (20%)</div>
+                        <div><span style="color:#ef4444; font-weight:bold;">●</span> Out of Stock (10%)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-sections-grid">
+            <!-- Company Details Form -->
+            <div class="prof-card">
+                <h3>🏢 Seller Shop & Company Details</h3>
+                <form id="sellerCompanyForm" style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
+                    <div class="form-group">
+                        <label for="sellerCompNameInput">Shop / Company Name *</label>
+                        <input type="text" id="sellerCompNameInput" placeholder="e.g. Royal Electronics Store" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="sellerCompPhoneInput">Business Phone Number</label>
+                        <input type="tel" id="sellerCompPhoneInput" placeholder="Business phone number">
+                    </div>
+                    <div class="form-group">
+                        <label for="sellerCompAddrInput">Warehouse / Store Address</label>
+                        <textarea id="sellerCompAddrInput" rows="2" placeholder="Store warehouse address..."></textarea>
+                    </div>
+                    <button type="submit" class="submit-btn">Update Company Profile</button>
+                </form>
+            </div>
+
+            <!-- Inventory Stock Management Table -->
+            <div class="prof-card" style="grid-column: span 2;">
+                <h3>📊 Inventory Stock Management</h3>
+                <div class="table-responsive" style="margin-top: 15px;">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Product Details</th>
+                                <th>Category</th>
+                                <th>Selling Price</th>
+                                <th>Stock Qty</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sellerInventoryTableBody">
+                            <!-- Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Customer Orders Shipment Tracker -->
+            <div class="prof-card" style="grid-column: span 3;">
+                <h3>🚚 Customer Orders & Shipment Status Tracker</h3>
+                <div id="sellerCustomerOrdersList" style="margin-top: 15px;">
+                    <!-- Orders -->
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- VIEW 5: DEDICATED FULL-PAGE CHECKOUT & PAYMENT VIEW -->
+<section class="spa-view" id="checkoutView">
+    <div class="pd-container" style="max-width: 900px;">
+        <button class="back-btn" onclick="switchSpaView('storeView')">⬅ Back to Storefront</button>
+
+        <div style="background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
+            <h2 style="font-size: 24px; font-weight: 800; color: #0f172a; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px;">
+                💳 Express Order Placement & Payment Gateway
+            </h2>
+
+            <div class="checkout-body">
+                <!-- Step 1: Address (Top-to-Bottom Vertical Stack) -->
+                <div class="checkout-step active" id="pgStepAddress">
+                    <h3 style="font-size: 18px; margin-bottom: 20px; color: #0f172a;">1. Shipping & Delivery Address</h3>
+                    <form id="pgAddressForm" style="display: flex; flex-direction: column; gap: 16px;">
+                        <div class="form-group">
+                            <label for="pgCustName">Full Name *</label>
+                            <input type="text" id="pgCustName" placeholder="Enter your full name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pgCustPhone">Mobile Phone Number *</label>
+                            <input type="tel" id="pgCustPhone" placeholder="Enter 10-digit mobile number" required pattern="[0-9]{10}">
+                        </div>
+                        <div class="form-group">
+                            <label for="pgCustPincode">Area Pincode *</label>
+                            <input type="text" id="pgCustPincode" placeholder="Enter 6-digit pincode" required pattern="[0-9]{6}">
+                        </div>
+                        <div class="form-group">
+                            <label for="pgCustCity">City / District *</label>
+                            <input type="text" id="pgCustCity" placeholder="Enter your city / district" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="pgCustAddress">Delivery Address *</label>
+                            <textarea id="pgCustAddress" rows="3" placeholder="Flat, House No., Building, Street Name, Landmark..." required></textarea>
+                        </div>
+                        <button type="button" class="next-step-btn" id="pgToPaymentBtn" style="margin-top: 10px; width: 100%; padding: 14px; font-size: 16px;">Continue to Select Payment Method ➔</button>
+                    </form>
+                </div>
+
+                <!-- Step 2: Payment Options -->
+                <div class="checkout-step" id="pgStepPayment" style="display: none;">
+                    <h4 style="font-size: 16px; margin-bottom: 15px;">2. Select Payment Option</h4>
+                    <div class="payment-options">
+                        <label class="pay-option active">
+                            <input type="radio" name="pgPayMethod" value="UPI" checked>
+                            <span class="pay-details">
+                                <strong>📲 UPI (Google Pay / PhonePe / Paytm / BHIM)</strong>
+                                <small>Instant 5% Cashback via UPI Apps</small>
+                            </span>
+                        </label>
+                        <label class="pay-option">
+                            <input type="radio" name="pgPayMethod" value="CARD">
+                            <span class="pay-details">
+                                <strong>💳 Credit / Debit Card</strong>
+                                <small>Visa, Mastercard, RuPay, Maestro</small>
+                            </span>
+                        </label>
+                        <label class="pay-option">
+                            <input type="radio" name="pgPayMethod" value="NETBANKING">
+                            <span class="pay-details">
+                                <strong>🏦 Net Banking</strong>
+                                <small>All major Indian banks supported</small>
+                            </span>
+                        </label>
+                        <label class="pay-option">
+                            <input type="radio" name="pgPayMethod" value="COD">
+                            <span class="pay-details">
+                                <strong>💵 Cash On Delivery (COD)</strong>
+                                <small>Pay with cash or UPI on delivery</small>
+                            </span>
+                        </label>
+                    </div>
+
+                    <div style="background: #f8fafc; padding: 18px; border-radius: 8px; margin: 20px 0; border: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 16px;">Total Payable Amount:</span>
+                        <strong style="font-size: 24px; color: #10b981;" id="pgFinalTotal">₹0</strong>
+                    </div>
+
+                    <div class="step-actions">
+                        <button type="button" class="back-step-btn" id="pgBackToAddressBtn">⬅ Back</button>
+                        <button type="button" class="pay-now-btn" id="pgPayNowBtn">🔒 Pay & Place Order Now</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Bank Gateway Processing Spinner -->
+                <div class="checkout-step" id="pgStepProcessing" style="display: none; text-align: center; padding: 50px 20px;">
+                    <div class="spinner-loader"></div>
+                    <h3 style="margin-top: 25px; color: #0f172a; font-size: 20px;">Connecting to Bank Payment Gateway...</h3>
+                    <p style="color: #64748b; margin-top: 8px;">Please do not close or refresh this page while payment is processing.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="footer-top">
+        <div class="footer-col">
+            <h4>ABOUT SHOPEZ STORE</h4>
+            <a href="#">Company Profile</a>
+            <a href="#">About E-Commerce System</a>
+            <a href="#">Careers</a>
+            <a href="#">Press Releases</a>
+        </div>
+        <div class="footer-col">
+            <h4>HELP & CUSTOMER SERVICE</h4>
+            <a href="#">Payments & Security</a>
+            <a href="#">Shipping Policy</a>
+            <a href="#">Cancellation & Returns</a>
+            <a href="#">Customer Support</a>
+        </div>
+        <div class="footer-col">
+            <h4>SELLER PORTAL</h4>
+            <a href="#" onclick="openSellerProfilePage(); return false;">Seller Portal & Company Profile</a>
+            <a href="#" onclick="openSellerProfilePage(); return false;">Inventory Stock Control</a>
+            <a href="#" onclick="openSellerProfilePage(); return false;">Order Shipment Tracker</a>
+        </div>
+        <div class="footer-col">
+            <h4>CONNECT WITH US</h4>
+            <a href="#">Facebook</a>
+            <a href="#">Twitter / X</a>
+            <a href="#">Instagram</a>
+            <a href="#">LinkedIn</a>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>© 2026 ShopEZ - E-Commerce & Inventory Management System. All rights reserved.</p>
+        <div class="payment-icons">
+            <span>💳 Visa</span>
+            <span>💳 Mastercard</span>
+            <span>📲 UPI / GPay</span>
+            <span>💵 Cash On Delivery</span>
+        </div>
+    </div>
+</footer>
+
+<!-- MODAL 1: Top-to-Bottom Vertical Authentication Modal (Customer or Seller) -->
+<div class="modal" id="authModal">
+    <div class="modal-content auth-modal-vertical">
+        <div class="modal-header">
+            <h3 id="authModalTitle">Sign In to ShopEZ</h3>
+            <span class="close-btn" id="closeAuthModal">&times;</span>
+        </div>
+
+        <div class="auth-vertical-body">
+            <!-- Role Toggle Pills -->
+            <div class="auth-role-pills">
+                <button class="role-pill active" id="pillCustomerBtn">🛍️ Customer / Buyer</button>
+                <button class="role-pill" id="pillSellerBtn">🏢 Seller / Shop Admin</button>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tabSignInBtn">Sign In</button>
+                <button class="auth-tab" id="tabSignUpBtn">Register / Sign Up</button>
+            </div>
+
+            <!-- Sign In Form (Top to Bottom Stack) -->
+            <form id="signInForm" class="auth-form-vertical">
+                <div class="form-group">
+                    <label for="signInEmail">Email Address *</label>
+                    <input type="email" id="signInEmail" placeholder="Enter your email address" required>
+                </div>
+                <div class="form-group">
+                    <label for="signInPassword">Password *</label>
+                    <input type="password" id="signInPassword" placeholder="Enter your password" required minlength="6">
+                </div>
+                <button type="submit" class="auth-submit-btn">Sign In to Access Store ➔</button>
+            </form>
+
+            <!-- Sign Up Form (Top to Bottom Stack) -->
+            <form id="signUpForm" class="auth-form-vertical" style="display: none;">
+                <div class="form-group">
+                    <label for="signUpName">Full Name *</label>
+                    <input type="text" id="signUpName" placeholder="e.g. Harsha Vardhan" required>
+                </div>
+                <div class="form-group" id="companyNameGroup" style="display: none;">
+                    <label for="signUpCompany">Shop / Company Name *</label>
+                    <input type="text" id="signUpCompany" placeholder="e.g. Royal Electronics Store">
+                </div>
+                <div class="form-group">
+                    <label for="signUpEmail">Email Address *</label>
+                    <input type="email" id="signUpEmail" placeholder="e.g. harsha@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="signUpPhone">Mobile Phone Number</label>
+                    <input type="tel" id="signUpPhone" placeholder="10-digit mobile number">
+                </div>
+                <div class="form-group">
+                    <label for="signUpPassword">Password (Min 6 chars) *</label>
+                    <input type="password" id="signUpPassword" placeholder="Create your password" required minlength="6">
+                </div>
+                <button type="submit" class="auth-submit-btn">Create Account & Register ➔</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 4: Wishlist Modal -->
+<div class="modal" id="wishlistModal">
+    <div class="modal-content wishlist-modal-content">
+        <div class="modal-header">
+            <h3>❤️ My Wishlist (<span id="modalWishlistCount">0</span> items)</h3>
+            <span class="close-btn" id="closeWishlistModal">&times;</span>
+        </div>
+        <div class="wishlist-modal-body">
+            <div id="wishlistGrid" class="product-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
+                <p class="empty-cart-msg">Your wishlist is currently empty.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 5: Seller Admin Product Upload Modal -->
+<div class="modal" id="adminModal">
+    <div class="modal-content admin-modal-content">
+        <div class="modal-header">
+            <h3>📦 Seller Admin - Add New Product to Inventory</h3>
+            <span class="close-btn" id="closeAdminModal">&times;</span>
+        </div>
+        <form id="addProductForm" class="admin-form">
+            <div class="form-group">
+                <label for="prodName">Product Title *</label>
+                <input type="text" id="prodName" placeholder="e.g. Samsung Galaxy S24 Ultra 5G (256 GB)" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="prodCategory">Category *</label>
+                    <select id="prodCategory" required>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Fashion">Fashion</option>
+                        <option value="Accessories">Accessories</option>
+                        <option value="Home">Home</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="prodBrand">Brand Name</label>
+                    <input type="text" id="prodBrand" placeholder="e.g. Samsung / Apple / Nike">
+                </div>
+                <div class="form-group">
+                    <label for="prodCompany">Seller / Company Name *</label>
+                    <input type="text" id="prodCompany" placeholder="e.g. Royal Electronics Store" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="prodPrice">Selling Price (₹) *</label>
+                    <input type="number" id="prodPrice" placeholder="54999" required min="1">
+                </div>
+                <div class="form-group">
+                    <label for="prodOriginalPrice">MRP Original Price (₹)</label>
+                    <input type="number" id="prodOriginalPrice" placeholder="74999" min="1">
+                </div>
+                <div class="form-group">
+                    <label for="prodStock">Initial Stock Qty</label>
+                    <input type="number" id="prodStock" placeholder="20" min="1" value="15">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="prodImage1">Primary Image URL (Unsplash / Web Link) *</label>
+                <input type="url" id="prodImage1" placeholder="https://images.unsplash.com/photo-..." required>
+            </div>
+            <div class="form-group">
+                <label for="prodImage2">Additional Image 2 URL (For Swiping)</label>
+                <input type="url" id="prodImage2" placeholder="https://images.unsplash.com/photo-...">
+            </div>
+            <div class="form-group">
+                <label for="prodImage3">Additional Image 3 URL (For Swiping)</label>
+                <input type="url" id="prodImage3" placeholder="https://images.unsplash.com/photo-...">
+            </div>
+            <div class="form-group">
+                <label for="prodBadge">Offer Badge Tag</label>
+                <input type="text" id="prodBadge" placeholder="e.g. Bestseller / 40% OFF / Deal of Day">
+            </div>
+            <div class="form-group">
+                <label for="prodDescription">Product Description</label>
+                <textarea id="prodDescription" rows="3" placeholder="Enter detailed product specifications and features..."></textarea>
+            </div>
+            <button type="submit" class="submit-btn">Publish Item to Store Inventory</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL 8: Cart Drawer Modal -->
+<div class="modal" id="cartModal">
+    <div class="modal-content cart-modal-content">
+        <div class="modal-header">
+            <h3>🛒 Shopping Cart (<span id="modalCartCount">0</span> items)</h3>
+            <span class="close-btn" id="closeCartModal">&times;</span>
+        </div>
+        <div class="cart-modal-body">
+            <div id="cartItemsList" class="cart-items-list">
+                <p class="empty-cart-msg">Your cart is currently empty.</p>
+            </div>
+            <div class="cart-summary-box">
+                <h4>Price Details</h4>
+                <div class="summary-row">
+                    <span>Total MRP</span>
+                    <span id="summaryMrp">₹0</span>
+                </div>
+                <div class="summary-row savings">
+                    <span>Discount Savings</span>
+                    <span id="summarySavings">- ₹0</span>
+                </div>
+                <div class="summary-row">
+                    <span>Delivery Charges</span>
+                    <span class="free-text">FREE</span>
+                </div>
+                <hr>
+                <div class="summary-row total-row">
+                    <span>Total Payable</span>
+                    <span id="summaryTotal">₹0</span>
+                </div>
+                <button class="checkout-btn" id="openCheckoutPageBtn">Proceed to Order & Checkout ➔</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 10: Order Success Confirmation Popup -->
+<div class="modal" id="orderSuccessModal">
+    <div class="modal-content success-modal-content">
+        <div class="success-icon-box">🎉</div>
+        <h2>Order Placed Successfully!</h2>
+        <p class="order-id-text">Order ID: <strong id="successOrderId">ORD-892415</strong></p>
+        <p class="success-msg">Thank you for shopping on ShopEZ! Your item will be packed and delivered within 2-3 business days.</p>
+        <div class="success-actions">
+            <button class="primary-btn" id="viewMyOrdersBtn" style="background: #10b981;">View My Orders & Track Live 📦</button>
+            <button class="primary-btn" id="closeSuccessBtn">Continue Shopping 🛍️</button>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
