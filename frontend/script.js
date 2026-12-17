@@ -1189,7 +1189,125 @@ async function updateSellerOrderStatus(orderId, newStatus) {
 }
 
 // -------------------------------------------------------------
-// 6. FETCH & DISPLAY PRODUCTS
+// 6. MASTER SYSTEM ADMIN PORTAL CONTROLLER
+// -------------------------------------------------------------
+function openAdminDashboardPage() {
+    setRoleMode("admin");
+
+    renderAdminUsersTable();
+    renderAdminInventoryTable();
+    renderAdminOrdersList();
+
+    switchSpaView("adminDashboardView");
+}
+
+function renderAdminUsersTable() {
+    const tbody = document.getElementById("adminUsersTableBody");
+    const adminTotalUsers = document.getElementById("adminTotalUsers");
+    if (!tbody) return;
+
+    tbody.innerHTML = "";
+    systemUsersList.forEach(user => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td><strong>${user.name}</strong></td>
+            <td>${user.email}</td>
+            <td>
+                <span class="stock-pill ${user.role === 'admin' ? 'out-stock' : (user.role === 'seller' ? 'low-stock' : 'in-stock')}">
+                    ${user.role.toUpperCase()}
+                </span>
+            </td>
+            <td>${user.companyName || '-'}</td>
+            <td>
+                <button class="submit-btn" style="padding: 4px 8px; font-size: 11px;" onclick="changeUserRole('${user._id}', '${user.role === 'seller' ? 'customer' : 'seller'}')">
+                    ${user.role === 'seller' ? 'Make Customer' : 'Promote Seller'}
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    if (adminTotalUsers) adminTotalUsers.textContent = `${systemUsersList.length} Accounts`;
+}
+
+function changeUserRole(userId, newRole) {
+    const user = systemUsersList.find(u => u._id === userId);
+    if (!user) return;
+
+    user.role = newRole;
+    if (newRole === "seller" && !user.companyName) user.companyName = user.name + " Store";
+
+    renderAdminUsersTable();
+    showToast(`User ${user.name} updated to role "${newRole.toUpperCase()}"!`);
+}
+
+function renderAdminInventoryTable() {
+    const tbody = document.getElementById("adminInventoryTableBody");
+    const adminTotalProducts = document.getElementById("adminTotalProducts");
+    if (!tbody) return;
+
+    tbody.innerHTML = "";
+    products.forEach(product => {
+        const id = product._id || product.id;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 36px; height: 36px; background: #f1f5f9; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                        ${product.image ? `<img src="${product.image}" style="max-width:100%; max-height:100%;">` : '📦'}
+                    </div>
+                    <strong>${product.name}</strong>
+                </div>
+            </td>
+            <td>${product.companyName || 'ShopEZ Store'}</td>
+            <td>${product.category || 'General'}</td>
+            <td><strong>₹${Number(product.price).toLocaleString("en-IN")}</strong></td>
+            <td>${product.stock || 0}</td>
+            <td><button class="cancel-order-btn" onclick="deleteProduct('${id}', event); renderAdminInventoryTable();">Delete</button></td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    if (adminTotalProducts) adminTotalProducts.textContent = `${products.length} Items`;
+}
+
+function renderAdminOrdersList() {
+    const container = document.getElementById("adminOrdersList");
+    const adminTotalOrders = document.getElementById("adminTotalOrders");
+    const adminTotalRevenue = document.getElementById("adminTotalRevenue");
+    if (!container) return;
+
+    container.innerHTML = "";
+
+    let totalRev = 0;
+    customerOrders.forEach(order => {
+        totalRev += order.totalAmount || 0;
+        const orderId = order._id ? "ORD-" + order._id.slice(-6).toUpperCase() : "ORD-892415";
+        const status = order.orderStatus || "PLACED";
+
+        const card = document.createElement("div");
+        card.className = "order-card";
+        card.innerHTML = `
+            <div class="order-card-header">
+                <div><strong>${orderId}</strong> - ₹${Number(order.totalAmount || 0).toLocaleString("en-IN")}</div>
+                <select class="status-update-select" onchange="updateSellerOrderStatus('${order._id}', this.value); renderAdminOrdersList();">
+                    <option value="PLACED" ${status === 'PLACED' ? 'selected' : ''}>PLACED</option>
+                    <option value="PROCESSING" ${status === 'PROCESSING' ? 'selected' : ''}>PACKED</option>
+                    <option value="SHIPPED" ${status === 'SHIPPED' ? 'selected' : ''}>SHIPPED</option>
+                    <option value="DELIVERED" ${status === 'DELIVERED' ? 'selected' : ''}>DELIVERED</option>
+                    <option value="CANCELLED" ${status === 'CANCELLED' ? 'selected' : ''}>CANCELLED</option>
+                </select>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+
+    if (adminTotalOrders) adminTotalOrders.textContent = `${customerOrders.length} Orders`;
+    if (adminTotalRevenue) adminTotalRevenue.textContent = "₹" + totalRev.toLocaleString("en-IN");
+}
+
+// -------------------------------------------------------------
+// 7. FETCH & DISPLAY PRODUCTS
 // -------------------------------------------------------------
 async function fetchProducts() {
     if (productGrid) {
@@ -1805,18 +1923,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("cardCustomerAuth")?.addEventListener("click", () => openAuthModal("customer"));
     document.getElementById("cardSellerAuth")?.addEventListener("click", () => openAuthModal("seller"));
+    document.getElementById("cardAdminAuth")?.addEventListener("click", () => openAuthModal("admin"));
     document.getElementById("cardGuestBrowse")?.addEventListener("click", () => switchSpaView("storeView"));
 
     const pillCustomerBtn = document.getElementById("pillCustomerBtn");
     const pillSellerBtn = document.getElementById("pillSellerBtn");
+    const pillAdminBtn = document.getElementById("pillAdminBtn");
 
-    if (pillCustomerBtn && pillSellerBtn) {
-        pillCustomerBtn.addEventListener("click", () => openAuthModal("customer"));
-        pillSellerBtn.addEventListener("click", () => openAuthModal("seller"));
-    }
+    if (pillCustomerBtn) pillCustomerBtn.addEventListener("click", () => openAuthModal("customer"));
+    if (pillSellerBtn) pillSellerBtn.addEventListener("click", () => openAuthModal("seller"));
+    if (pillAdminBtn) pillAdminBtn.addEventListener("click", () => openAuthModal("admin"));
 
     document.getElementById("openRoleChooserBtn")?.addEventListener("click", () => switchSpaView("landingView"));
     document.getElementById("openSellerDashboardNavBtn")?.addEventListener("click", openSellerProfilePage);
+    document.getElementById("openAdminDashboardNavBtn")?.addEventListener("click", openAdminDashboardPage);
 
     document.querySelectorAll(".cat-item").forEach(item => {
         item.addEventListener("click", () => {
