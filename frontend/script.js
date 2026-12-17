@@ -1,5 +1,8 @@
-// API Base URL - relative path works on localhost, local Wi-Fi, localtunnel, ngrok & cloud hosting!
-const API_BASE_URL = "/api";
+function getApiBaseUrl() {
+    return "https://shopez-ikcp.onrender.com/api";
+}
+
+let API_BASE_URL = getApiBaseUrl();
 
 // Fallback products array with multiple image URLs per item
 const defaultFallbackProducts = [
@@ -1104,10 +1107,12 @@ function updateBackendStatus(isConnected, note = "") {
     const statusEl = document.getElementById("backendStatus");
     if (!statusEl) return;
 
+    const currentOrigin = (API_BASE_URL === "/api") ? window.location.origin : API_BASE_URL.replace("/api", "");
+
     if (isConnected) {
-        statusEl.innerHTML = `<span style="background: #d1fae5; color: #065f46; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;">● Backend Connected (http://localhost:5000) ${note ? '[' + note + ']' : ''}</span>`;
+        statusEl.innerHTML = `<span style="background: #d1fae5; color: #065f46; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;">● Backend Connected (${currentOrigin}) ${note ? '[' + note + ']' : ''}</span>`;
     } else {
-        statusEl.innerHTML = `<span style="background: #fef3c7; color: #92400e; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;">● Standalone Store Mode (Start backend server on localhost:5000)</span>`;
+        statusEl.innerHTML = `<span style="background: #fef3c7; color: #92400e; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;">● Standalone Store Mode (${currentOrigin})</span>`;
     }
 }
 

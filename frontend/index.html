@@ -50,14 +50,19 @@
     </div>
 
     <div class="nav-right">
-        <!-- Mode Indicator Badge -->
+        <!-- Role Indicator Badge -->
         <button class="nav-btn role-switch-btn" id="openRoleChooserBtn">
             <span class="icon" id="roleBadgeIcon">🛍️</span> <span id="roleBadgeText">Customer Mode</span>
         </button>
 
-        <!-- Seller Actions (Visible in Seller Mode) -->
+        <!-- Seller Nav Button -->
         <button class="nav-btn seller-dash-btn" id="openSellerDashboardNavBtn" style="display: none; background: #6366f1; color: white;">
             <span class="icon">🏢</span> Seller Dashboard
+        </button>
+
+        <!-- Admin Nav Button -->
+        <button class="nav-btn admin-dash-btn" id="openAdminDashboardNavBtn" style="display: none; background: #dc2626; color: white;">
+            <span class="icon">👑</span> Master Admin Portal
         </button>
 
         <!-- User Account Dropdown -->
@@ -91,11 +96,11 @@
     </div>
 </header>
 
-<!-- VIEW 0: FIRST STARTING LANDING & LOGIN SELECTION PAGE (Strict 3 Portal Entry Cards) -->
+<!-- VIEW 0: LANDING & LOGIN SELECTION PAGE (Customer, Seller & Admin Portals) -->
 <section class="spa-view active" id="landingView">
     <div class="landing-hero">
         <div class="landing-logo">Shop<span>EZ</span> PRO</div>
-        <span class="slide-tag">ENTERPRISE E-COMMERCE & INVENTORY PORTAL</span>
+        <span class="slide-tag">ENTERPRISE MULTI-ROLE E-COMMERCE PORTAL</span>
         <h1>Welcome to ShopEZ Portal</h1>
         <p>Please select your account portal to sign in and enter the store:</p>
 
@@ -103,8 +108,8 @@
             <!-- Customer Card -->
             <div class="landing-card" id="cardCustomerAuth">
                 <div class="landing-card-icon">🛍️</div>
-                <h3>Customer / Buyer Login</h3>
-                <p>Sign in or register as a customer to shop flagship deals, save wishlist items, checkout securely, and track live deliveries.</p>
+                <h3>Customer / Buyer Portal</h3>
+                <p>Sign in or register as a customer to shop flagship deals, save wishlist items, complete express payments, and track live deliveries.</p>
                 <button class="landing-card-btn btn-cust">Customer Sign In / Register ➔</button>
             </div>
 
@@ -112,8 +117,16 @@
             <div class="landing-card" id="cardSellerAuth">
                 <div class="landing-card-icon">🏢</div>
                 <h3>Seller & Shop Admin Portal</h3>
-                <p>Sign in or register your Shop / Company Name to manage store inventory, stock quantities, and customer order tracking.</p>
+                <p>Sign in or register your Shop / Company Name to manage store inventory, stock quantities, sales charts, and customer order tracking.</p>
                 <button class="landing-card-btn btn-seller">Seller Sign In / Register ➔</button>
+            </div>
+
+            <!-- Master Admin Card -->
+            <div class="landing-card" id="cardAdminAuth" style="border-color: #fca5a5;">
+                <div class="landing-card-icon">👑</div>
+                <h3>System Admin Portal</h3>
+                <p>Master Control Panel to oversee system revenue, manage all customer and seller accounts, products, and platform orders.</p>
+                <button class="landing-card-btn" style="background: #dc2626; color: white;">Admin Master Login ➔</button>
             </div>
 
             <!-- Guest Card -->
@@ -333,7 +346,7 @@
     </div>
 </section>
 
-<!-- VIEW 3: DEDICATED CUSTOMER PROFILE PAGE (With Orders, Live Tracking, Cancellation & Wishlist) -->
+<!-- VIEW 3: DEDICATED CUSTOMER PROFILE PAGE -->
 <section class="spa-view" id="userProfileView">
     <div class="pd-container">
         <div class="profile-header-card">
@@ -386,7 +399,7 @@
     </div>
 </section>
 
-<!-- VIEW 4: DEDICATED SELLER PROFILE & ANALYTICS DASHBOARD PAGE -->
+<!-- VIEW 4: DEDICATED SELLER PROFILE & DASHBOARD PAGE -->
 <section class="spa-view" id="sellerProfileView">
     <div class="pd-container">
         <div class="seller-header-card">
@@ -427,7 +440,7 @@
             <p style="color: #b91c1c; font-size: 14px;" id="sellerStockWarningText">One or more of your listed products have 0 stock items remaining. Please update stock quantities to prevent order cancellation.</p>
         </div>
 
-        <!-- Profit / Sales Visualization Charts Section (Bar Chart & Pie Chart) -->
+        <!-- Profit / Sales Visualization Charts Section -->
         <div class="profile-sections-grid" style="margin-bottom: 25px;">
             <!-- Category Revenue Bar Chart -->
             <div class="prof-card">
@@ -529,14 +542,14 @@
     </div>
 </section>
 
-<!-- VIEW 5: DEDICATED FULL-PAGE CHECKOUT & PAYMENT VIEW -->
+<!-- VIEW 5: DEDICATED FULL-PAGE CHECKOUT & REAL PAYMENT VIEW -->
 <section class="spa-view" id="checkoutView">
     <div class="pd-container" style="max-width: 900px;">
         <button class="back-btn" onclick="switchSpaView('storeView')">⬅ Back to Storefront</button>
 
         <div style="background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
             <h2 style="font-size: 24px; font-weight: 800; color: #0f172a; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px;">
-                💳 Express Order Placement & Payment Gateway
+                💳 Express Order Placement & Real Payment Gateway
             </h2>
 
             <div class="checkout-body">
@@ -568,38 +581,95 @@
                     </form>
                 </div>
 
-                <!-- Step 2: Payment Options -->
+                <!-- Step 2: Interactive Real Payment Gateway Forms -->
                 <div class="checkout-step" id="pgStepPayment" style="display: none;">
-                    <h4 style="font-size: 16px; margin-bottom: 15px;">2. Select Payment Option</h4>
+                    <h3 style="font-size: 18px; margin-bottom: 20px; color: #0f172a;">2. Select Real Payment Method</h3>
                     <div class="payment-options">
-                        <label class="pay-option active">
+                        <label class="pay-option active" onclick="switchPaymentSubForm('UPI')">
                             <input type="radio" name="pgPayMethod" value="UPI" checked>
                             <span class="pay-details">
                                 <strong>📲 UPI (Google Pay / PhonePe / Paytm / BHIM)</strong>
-                                <small>Instant 5% Cashback via UPI Apps</small>
+                                <small>Instant 5% Cashback via Real-Time UPI Apps</small>
                             </span>
                         </label>
-                        <label class="pay-option">
+                        <label class="pay-option" onclick="switchPaymentSubForm('CARD')">
                             <input type="radio" name="pgPayMethod" value="CARD">
                             <span class="pay-details">
                                 <strong>💳 Credit / Debit Card</strong>
-                                <small>Visa, Mastercard, RuPay, Maestro</small>
+                                <small>Visa, Mastercard, RuPay, Maestro (3D Secure)</small>
                             </span>
                         </label>
-                        <label class="pay-option">
+                        <label class="pay-option" onclick="switchPaymentSubForm('NETBANKING')">
                             <input type="radio" name="pgPayMethod" value="NETBANKING">
                             <span class="pay-details">
                                 <strong>🏦 Net Banking</strong>
                                 <small>All major Indian banks supported</small>
                             </span>
                         </label>
-                        <label class="pay-option">
+                        <label class="pay-option" onclick="switchPaymentSubForm('COD')">
                             <input type="radio" name="pgPayMethod" value="COD">
                             <span class="pay-details">
                                 <strong>💵 Cash On Delivery (COD)</strong>
-                                <small>Pay with cash or UPI on delivery</small>
+                                <small>Pay cash or UPI upon home delivery</small>
                             </span>
                         </label>
+                    </div>
+
+                    <!-- Dynamic Sub-Forms for Real Payment Input -->
+                    <div id="paymentSubFormsContainer" style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                        <!-- UPI Sub Form -->
+                        <div id="subFormUPI" class="pay-sub-form">
+                            <h4 style="margin-bottom: 10px;">📲 UPI Real-Time Gateway</h4>
+                            <div class="form-group">
+                                <label for="upiIdInput">Enter VPA / UPI ID *</label>
+                                <input type="text" id="upiIdInput" placeholder="e.g. 9876543210@paytm or user@okicici">
+                            </div>
+                            <div style="margin-top: 15px; text-align: center; background: white; padding: 15px; border-radius: 8px; border: 1px dashed #cbd5e1;">
+                                <p style="font-weight: bold; font-size: 13px; color: #334155;">Scan QR Code using GPay / PhonePe</p>
+                                <div style="font-size: 50px; margin: 10px 0;">📱 Scan QR</div>
+                                <small style="color: #64748b;">Instant Authorization via NPCI Gateway</small>
+                            </div>
+                        </div>
+
+                        <!-- Card Sub Form -->
+                        <div id="subFormCARD" class="pay-sub-form" style="display: none;">
+                            <h4 style="margin-bottom: 10px;">💳 Credit / Debit Card Authorization</h4>
+                            <div class="form-group" style="margin-bottom: 10px;">
+                                <label for="cardNumberInput">16-Digit Card Number *</label>
+                                <input type="text" id="cardNumberInput" placeholder="4532 •••• •••• 8912" maxlength="19">
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <div class="form-group" style="flex: 1;">
+                                    <label for="cardExpiryInput">Expiry (MM/YY) *</label>
+                                    <input type="text" id="cardExpiryInput" placeholder="12/28" maxlength="5">
+                                </div>
+                                <div class="form-group" style="flex: 1;">
+                                    <label for="cardCvvInput">CVV (3 Digits) *</label>
+                                    <input type="password" id="cardCvvInput" placeholder="•••" maxlength="4">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- NetBanking Sub Form -->
+                        <div id="subFormNETBANKING" class="pay-sub-form" style="display: none;">
+                            <h4 style="margin-bottom: 10px;">🏦 Select Your Retail Net Banking Partner</h4>
+                            <div class="form-group">
+                                <label for="netbankSelect">Select Bank *</label>
+                                <select id="netbankSelect">
+                                    <option value="SBI">State Bank of India (SBI)</option>
+                                    <option value="HDFC">HDFC Bank</option>
+                                    <option value="ICICI">ICICI Bank</option>
+                                    <option value="AXIS">Axis Bank</option>
+                                    <option value="PNB">Punjab National Bank</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- COD Sub Form -->
+                        <div id="subFormCOD" class="pay-sub-form" style="display: none;">
+                            <h4 style="margin-bottom: 10px;">💵 Cash On Delivery Confirmation</h4>
+                            <p style="font-size: 13px; color: #475569;">Pay cash or UPI directly to delivery agent upon order arrival.</p>
+                        </div>
                     </div>
 
                     <div style="background: #f8fafc; padding: 18px; border-radius: 8px; margin: 20px 0; border: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
@@ -609,7 +679,7 @@
 
                     <div class="step-actions">
                         <button type="button" class="back-step-btn" id="pgBackToAddressBtn">⬅ Back</button>
-                        <button type="button" class="pay-now-btn" id="pgPayNowBtn">🔒 Pay & Place Order Now</button>
+                        <button type="button" class="pay-now-btn" id="pgPayNowBtn">🔒 Authorize Payment & Place Order Now</button>
                     </div>
                 </div>
 
@@ -617,7 +687,99 @@
                 <div class="checkout-step" id="pgStepProcessing" style="display: none; text-align: center; padding: 50px 20px;">
                     <div class="spinner-loader"></div>
                     <h3 style="margin-top: 25px; color: #0f172a; font-size: 20px;">Connecting to Bank Payment Gateway...</h3>
-                    <p style="color: #64748b; margin-top: 8px;">Please do not close or refresh this page while payment is processing.</p>
+                    <p style="color: #64748b; margin-top: 8px;">Simulating 3D Secure Authorization & Token Generation...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- VIEW 6: MASTER SYSTEM ADMIN PORTAL & CONTROL DASHBOARD -->
+<section class="spa-view" id="adminDashboardView">
+    <div class="pd-container">
+        <div class="seller-header-card" style="background: linear-gradient(135deg, #7f1d1d, #991b1b, #dc2626); color: white;">
+            <div class="avatar-circle" style="background: white; color: #dc2626; font-weight: 900;">👑</div>
+            <div>
+                <h2>Master System Admin Control Panel</h2>
+                <p>Full Administrative Access & Data Management for Customers & Sellers</p>
+            </div>
+            <button class="cancel-order-btn" onclick="handleLogout()" style="margin-left: auto; background: white; color: #dc2626; font-weight: 900; border: none;">🚪 Sign Out</button>
+        </div>
+
+        <!-- Platform System Metrics -->
+        <div class="analytics-cards-grid" style="margin: 20px 0;">
+            <div class="metric-card">
+                <span class="metric-label">Total Platform Revenue</span>
+                <h2 class="metric-value" id="adminTotalRevenue">₹5,40,000</h2>
+                <span class="metric-trend green">System Total</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Registered Accounts</span>
+                <h2 class="metric-value" id="adminTotalUsers">12 Accounts</h2>
+                <span class="metric-trend blue">Customers & Sellers</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Total Listed Products</span>
+                <h2 class="metric-value" id="adminTotalProducts">8 Items</h2>
+                <span class="metric-trend green">Live Catalog</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Total Platform Orders</span>
+                <h2 class="metric-value" id="adminTotalOrders">15 Orders</h2>
+                <span class="metric-trend blue">Processed</span>
+            </div>
+        </div>
+
+        <!-- Master System Tables -->
+        <div class="profile-sections-grid">
+            <!-- Manage Users Table -->
+            <div class="prof-card" style="grid-column: span 3;">
+                <h3>👤 Master System Users & Access Control</h3>
+                <div class="table-responsive" style="margin-top: 15px;">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>User Name</th>
+                                <th>Email Address</th>
+                                <th>Account Role</th>
+                                <th>Company / Shop Name</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminUsersTableBody">
+                            <!-- Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Master Inventory Table -->
+            <div class="prof-card" style="grid-column: span 3;">
+                <h3>📦 Master System Inventory (All Sellers)</h3>
+                <div class="table-responsive" style="margin-top: 15px;">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Product Details</th>
+                                <th>Seller / Company Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock Qty</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminInventoryTableBody">
+                            <!-- Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Master Platform Orders Table -->
+            <div class="prof-card" style="grid-column: span 3;">
+                <h3>🚚 Master Platform Orders & Shipment Override</h3>
+                <div id="adminOrdersList" style="margin-top: 15px;">
+                    <!-- Orders -->
                 </div>
             </div>
         </div>
@@ -642,10 +804,9 @@
             <a href="#">Customer Support</a>
         </div>
         <div class="footer-col">
-            <h4>SELLER PORTAL</h4>
+            <h4>SELLER & ADMIN PORTAL</h4>
             <a href="#" onclick="openSellerProfilePage(); return false;">Seller Portal & Company Profile</a>
-            <a href="#" onclick="openSellerProfilePage(); return false;">Inventory Stock Control</a>
-            <a href="#" onclick="openSellerProfilePage(); return false;">Order Shipment Tracker</a>
+            <a href="#" onclick="openAdminDashboardPage(); return false;">Master Admin Portal</a>
         </div>
         <div class="footer-col">
             <h4>CONNECT WITH US</h4>
@@ -679,6 +840,7 @@
             <div class="auth-role-pills">
                 <button class="role-pill active" id="pillCustomerBtn">🛍️ Customer / Buyer</button>
                 <button class="role-pill" id="pillSellerBtn">🏢 Seller / Shop Admin</button>
+                <button class="role-pill" id="pillAdminBtn">👑 System Admin</button>
             </div>
 
             <div class="auth-tabs">
@@ -852,9 +1014,9 @@
 <div class="modal" id="orderSuccessModal">
     <div class="modal-content success-modal-content">
         <div class="success-icon-box">🎉</div>
-        <h2>Order Placed Successfully!</h2>
+        <h2>Order Placed & Payment Authorized!</h2>
         <p class="order-id-text">Order ID: <strong id="successOrderId">ORD-892415</strong></p>
-        <p class="success-msg">Thank you for shopping on ShopEZ! Your item will be packed and delivered within 2-3 business days.</p>
+        <p class="success-msg">Thank you for shopping on ShopEZ! Your payment has been authorized. Items will be packed by seller and delivered within 2-3 business days.</p>
         <div class="success-actions">
             <button class="primary-btn" id="viewMyOrdersBtn" style="background: #10b981;">View My Orders & Track Live 📦</button>
             <button class="primary-btn" id="closeSuccessBtn">Continue Shopping 🛍️</button>
