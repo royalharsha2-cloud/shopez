@@ -60,6 +60,11 @@
             <span class="icon">🏢</span> Seller Dashboard
         </button>
 
+        <!-- Admin Nav Button -->
+        <button class="nav-btn admin-dash-btn" id="openAdminDashboardNavBtn" style="display: none; background: #dc2626; color: white;">
+            <span class="icon">👑</span> System Admin Dashboard
+        </button>
+
         <!-- User Account Dropdown -->
         <div class="user-dropdown-container">
             <button class="nav-btn login-btn" id="authNavBtn">
@@ -91,19 +96,19 @@
     </div>
 </header>
 
-<!-- VIEW 0: LANDING & LOGIN SELECTION PAGE (Customer, Seller & Guest Entry) -->
+<!-- VIEW 0: LANDING & LOGIN SELECTION PAGE (Customer, Seller, Admin & Guest Entry) -->
 <section class="spa-view active" id="landingView">
     <div class="landing-hero">
         <div class="landing-logo">Shop<span>EZ</span> PRO</div>
         <span class="slide-tag">ENTERPRISE E-COMMERCE PORTAL</span>
         <h1>Welcome to ShopEZ Portal</h1>
-        <p>Please select your account portal to sign in and enter the store:</p>
+        <p>Please select your account portal to sign in or register:</p>
 
         <div class="landing-cards-grid">
             <!-- Customer Card -->
             <div class="landing-card" id="cardCustomerAuth">
                 <div class="landing-card-icon">🛍️</div>
-                <h3>Customer / Buyer Login</h3>
+                <h3>Customer / Buyer Portal</h3>
                 <p>Sign in or register as a customer to shop flagship deals, save wishlist items, complete Razorpay express payments, and track live deliveries.</p>
                 <button class="landing-card-btn btn-cust">Customer Sign In / Register ➔</button>
             </div>
@@ -114,6 +119,14 @@
                 <h3>Seller & Shop Admin Portal</h3>
                 <p>Sign in or register your Shop / Company Name to manage store inventory, stock quantities, sales charts, and customer order tracking.</p>
                 <button class="landing-card-btn btn-seller">Seller Sign In / Register ➔</button>
+            </div>
+
+            <!-- System Admin Card -->
+            <div class="landing-card" id="cardAdminAuth" style="border-color: #fca5a5;">
+                <div class="landing-card-icon">👑</div>
+                <h3>System Admin Portal</h3>
+                <p>Sign in or register as System Admin to track all buyers, sellers, platform sales, master inventory, and system orders.</p>
+                <button class="landing-card-btn" style="background: #dc2626; color: white;">System Admin Sign In / Register ➔</button>
             </div>
 
             <!-- Guest Card -->
@@ -702,6 +715,119 @@
     </div>
 </section>
 
+<!-- VIEW 6: MASTER SYSTEM ADMIN CONTROL DASHBOARD VIEW -->
+<section class="spa-view" id="adminDashboardView">
+    <div class="pd-container">
+        <div class="seller-header-card" style="background: linear-gradient(135deg, #7f1d1d, #991b1b, #dc2626); color: white;">
+            <div class="avatar-circle" style="background: white; color: #dc2626; font-weight: 900;">👑</div>
+            <div>
+                <h2>System Admin Master Dashboard</h2>
+                <p>Tracking & Data Access Control Panel for Buyers, Sellers and Platform Inventory</p>
+            </div>
+            <button class="cancel-order-btn" onclick="handleLogout()" style="margin-left: auto; background: white; color: #dc2626; font-weight: 900; border: none;">🚪 Sign Out</button>
+        </div>
+
+        <!-- Platform System Metrics -->
+        <div class="analytics-cards-grid" style="margin: 20px 0;">
+            <div class="metric-card">
+                <span class="metric-label">Total System Sales</span>
+                <h2 class="metric-value" id="adminTotalRevenue">₹5,40,000</h2>
+                <span class="metric-trend green">System Revenue</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Tracked Buyers</span>
+                <h2 class="metric-value" id="adminTotalBuyersCount">8 Buyers</h2>
+                <span class="metric-trend blue">Registered Customers</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Tracked Sellers</span>
+                <h2 class="metric-value" id="adminTotalSellersCount">4 Sellers</h2>
+                <span class="metric-trend green">Verified Stores</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-label">Total System Products</span>
+                <h2 class="metric-value" id="adminTotalProducts">8 Items</h2>
+                <span class="metric-trend blue">Catalog Items</span>
+            </div>
+        </div>
+
+        <!-- Master System Admin Tracking Tables -->
+        <div class="profile-sections-grid">
+            <!-- Buyers Tracking Table -->
+            <div class="prof-card" style="grid-column: span 3;">
+                <h3>🛍️ Registered Buyers Tracking List</h3>
+                <div class="table-responsive" style="margin-top: 15px;">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Buyer Name</th>
+                                <th>Email Address</th>
+                                <th>Mobile Phone</th>
+                                <th>Saved Shipping Address</th>
+                                <th>Role Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminBuyersTableBody">
+                            <!-- Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Sellers Tracking Table -->
+            <div class="prof-card" style="grid-column: span 3;">
+                <h3>🏢 Registered Sellers & Shop List</h3>
+                <div class="table-responsive" style="margin-top: 15px;">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Seller Name</th>
+                                <th>Email Address</th>
+                                <th>Shop / Company Name</th>
+                                <th>Business Phone</th>
+                                <th>Role Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminSellersTableBody">
+                            <!-- Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Master Inventory Table -->
+            <div class="prof-card" style="grid-column: span 3;">
+                <h3>📦 Master System Inventory Catalog</h3>
+                <div class="table-responsive" style="margin-top: 15px;">
+                    <table class="inventory-table">
+                        <thead>
+                            <tr>
+                                <th>Product Details</th>
+                                <th>Seller / Company Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock Qty</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminInventoryTableBody">
+                            <!-- Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Master Platform Orders Table -->
+            <div class="prof-card" style="grid-column: span 3;">
+                <h3>🚚 System Orders & Shipment Tracker</h3>
+                <div id="adminOrdersList" style="margin-top: 15px;">
+                    <!-- Orders -->
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- Footer -->
 <footer>
     <div class="footer-top">
@@ -720,9 +846,9 @@
             <a href="#">Customer Support</a>
         </div>
         <div class="footer-col">
-            <h4>SELLER PORTAL</h4>
+            <h4>SELLER & ADMIN PORTAL</h4>
             <a href="#" onclick="openSellerProfilePage(); return false;">Seller Portal & Company Profile</a>
-            <a href="#" onclick="openSellerProfilePage(); return false;">Inventory Stock Control</a>
+            <a href="#" onclick="openAdminDashboardPage(); return false;">System Admin Dashboard</a>
         </div>
         <div class="footer-col">
             <h4>CONNECT WITH US</h4>
@@ -743,7 +869,7 @@
     </div>
 </footer>
 
-<!-- MODAL 1: Top-to-Bottom Vertical Authentication Modal (Customer or Seller) -->
+<!-- MODAL 1: Top-to-Bottom Vertical Authentication Modal -->
 <div class="modal" id="authModal">
     <div class="modal-content auth-modal-vertical">
         <div class="modal-header">
@@ -756,6 +882,7 @@
             <div class="auth-role-pills">
                 <button class="role-pill active" id="pillCustomerBtn">🛍️ Customer / Buyer</button>
                 <button class="role-pill" id="pillSellerBtn">🏢 Seller / Shop Admin</button>
+                <button class="role-pill" id="pillAdminBtn">👑 System Admin</button>
             </div>
 
             <div class="auth-tabs">

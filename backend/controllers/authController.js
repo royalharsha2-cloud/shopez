@@ -11,7 +11,7 @@ const generateToken = (id) => {
   );
 };
 
-// User registration (Customer or Seller)
+// User registration (Customer, Seller, or Admin)
 exports.register = async (req, res) => {
   try {
     const { name, email, password, phone, role, companyName, address } = req.body;
@@ -29,7 +29,7 @@ exports.register = async (req, res) => {
     }
 
     const cleanEmail = email.toLowerCase().trim();
-    const assignedRole = role === "seller" ? "seller" : "customer";
+    const assignedRole = role && ["customer", "seller", "admin"].includes(role) ? role : "customer";
 
     if (mongoose.connection.readyState === 1) {
       const existingUser = await User.findOne({ email: cleanEmail });
@@ -90,7 +90,7 @@ exports.register = async (req, res) => {
   }
 };
 
-// Customer and seller login
+// Customer, seller, and admin login
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -136,7 +136,7 @@ exports.login = async (req, res) => {
       });
     } else {
       // Memory fallback login
-      const mockRole = cleanEmail.includes("seller") ? "seller" : "customer";
+      const mockRole = cleanEmail.includes("admin") ? "admin" : (cleanEmail.includes("seller") ? "seller" : "customer");
       return res.status(200).json({
         success: true,
         message: "Login successful",
@@ -146,7 +146,7 @@ exports.login = async (req, res) => {
           name: email.split("@")[0],
           email: cleanEmail,
           role: mockRole,
-          companyName: mockRole === "seller" ? "Seller Shop Store" : ""
+          companyName: mockRole === "seller" ? "Seller Shop Store" : (mockRole === "admin" ? "ShopEZ Master HQ" : "")
         }
       });
     }
