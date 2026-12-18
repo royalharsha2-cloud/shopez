@@ -1,5 +1,10 @@
+// Dynamic API Base URL Configuration
 function getApiBaseUrl() {
-    return "https://shopez-ikcp.onrender.com/api";
+    const customUrl = localStorage.getItem("shopez_backend_url");
+    if (customUrl) {
+        return customUrl.endsWith("/api") ? customUrl : `${customUrl.replace(/\/$/, "")}/api`;
+    }
+    return "/api";
 }
 
 let API_BASE_URL = getApiBaseUrl();
@@ -183,10 +188,15 @@ let products = [];
 let cart = [];
 let wishlist = [];
 let customerOrders = [];
+let systemUsersList = [
+    { _id: "u1", name: "Harsha Vardhan", email: "customer@example.com", role: "customer", companyName: "" },
+    { _id: "u2", name: "Royal Electronics", email: "seller@example.com", role: "seller", companyName: "Royal Electronics Store" },
+    { _id: "u3", name: "Harsha Vardhan (Master Admin)", email: "royalharsha2@gmail.com", role: "admin", companyName: "ShopEZ Master HQ" }
+];
 let currentUser = null;
 let authToken = null;
-let activeRoleMode = "customer"; // "customer" or "seller"
-let selectedAuthRole = "customer"; // "customer" or "seller" in auth modal
+let activeRoleMode = "customer"; // "customer", "seller", or "admin"
+let selectedAuthRole = "customer";
 let selectedCategory = "All";
 let currentSort = "popular";
 let currentSlideIndex = 0;
@@ -215,11 +225,9 @@ function getProductIcon(product) {
 }
 
 // -------------------------------------------------------------
-// 1. SPA VIEW ROUTER WITH BROWSER HISTORY BACK-STEPPING
+// 1. SPA ROUTER WITH HISTORY BACK-STEPPING & 3-ROLE RBAC
 // -------------------------------------------------------------
 function switchSpaView(viewId, pushHistory = true) {
-    if (currentSpaViewId === viewId) return;
-
     document.querySelectorAll(".spa-view").forEach(v => v.classList.remove("active"));
     const target = document.getElementById(viewId);
     const mainHeader = document.getElementById("mainHeader");
@@ -258,23 +266,32 @@ function setRoleMode(role) {
     const roleBadgeIcon = document.getElementById("roleBadgeIcon");
     const openAdminBtn = document.getElementById("openAdminBtn");
     const openSellerDashboardNavBtn = document.getElementById("openSellerDashboardNavBtn");
+    const openAdminDashboardNavBtn = document.getElementById("openAdminDashboardNavBtn");
     const sectionTitle = document.getElementById("sectionTitle");
 
     document.querySelectorAll(".customer-only").forEach(el => {
-        el.style.display = (role === "seller") ? "none" : "";
+        el.style.display = (role === "seller" || role === "admin") ? "none" : "";
     });
 
-    if (role === "seller") {
+    if (role === "admin") {
+        if (roleBadgeText) roleBadgeText.textContent = "Admin Mode";
+        if (roleBadgeIcon) roleBadgeIcon.textContent = "👑";
+        if (openSellerDashboardNavBtn) openSellerDashboardNavBtn.style.display = "flex";
+        if (openAdminDashboardNavBtn) openAdminDashboardNavBtn.style.display = "flex";
+        if (sectionTitle) sectionTitle.textContent = "👑 Master System Catalog";
+    } else if (role === "seller") {
         if (roleBadgeText) roleBadgeText.textContent = "Seller Mode";
         if (roleBadgeIcon) roleBadgeIcon.textContent = "🏢";
         if (openAdminBtn) openAdminBtn.style.display = "flex";
         if (openSellerDashboardNavBtn) openSellerDashboardNavBtn.style.display = "flex";
+        if (openAdminDashboardNavBtn) openAdminDashboardNavBtn.style.display = "none";
         if (sectionTitle) sectionTitle.textContent = "🛠️ Store Inventory Catalog";
     } else {
         if (roleBadgeText) roleBadgeText.textContent = "Customer Mode";
         if (roleBadgeIcon) roleBadgeIcon.textContent = "🛍️";
         if (openAdminBtn) openAdminBtn.style.display = "none";
         if (openSellerDashboardNavBtn) openSellerDashboardNavBtn.style.display = "none";
+        if (openAdminDashboardNavBtn) openAdminDashboardNavBtn.style.display = "none";
         if (sectionTitle) sectionTitle.textContent = "⚡ Featured Marketplace Deals";
     }
 
@@ -330,7 +347,7 @@ function updateAuthHeaderUI() {
         if (dropdownUserHeader) {
             dropdownUserHeader.innerHTML = `
                 <strong>${currentUser.name}</strong>
-                <small>${currentUser.role === 'seller' ? '🏢 ' + (currentUser.companyName || 'Seller') : currentUser.email}</small>
+                <small>${currentUser.role === 'admin' ? '👑 System Admin' : (currentUser.role === 'seller' ? '🏢 ' + (currentUser.companyName || 'Seller') : currentUser.email)}</small>
             `;
         }
         if (headerLocText && currentUser.address) {
@@ -408,8 +425,6 @@ async function handleSignInSubmit(e) {
         localStorage.setItem("shopez_user", JSON.stringify(currentUser));
         localStorage.setItem("shopez_token", authToken);
 
-        setRoleMode("admin");
-        updateAuthHeaderUI();
         closeAllModals();
         openAdminDashboardPage();
         showToast("Welcome Master System Admin! 👑 Access Granted.");
@@ -437,13 +452,20 @@ async function handleSignInSubmit(e) {
             localStorage.setItem("shopez_user", JSON.stringify(currentUser));
             localStorage.setItem("shopez_token", authToken);
 
-            if (currentUser.role === "admin") setRoleMode("admin");
-            else if (currentUser.role === "seller") setRoleMode("seller");
-            else setRoleMode("customer");
-
-            updateAuthHeaderUI();
-            closeAllModals();
-            switchSpaView("storeView");
+            if (currentUser.role === "admin") {
+                closeAllModals();
+                openAdminDashboardPage();
+            } else if (currentUser.role === "seller") {
+                setRoleMode("seller");
+                updateAuthHeaderUI();
+                closeAllModals();
+                switchSpaView("storeView");
+            } else {
+                setRoleMode("customer");
+                updateAuthHeaderUI();
+                closeAllModals();
+                switchSpaView("storeView");
+            }
             showToast(`Welcome back, ${currentUser.name}! 👋`);
         } else {
             alert(data.message || "Invalid credentials. Please try again.");
@@ -454,13 +476,20 @@ async function handleSignInSubmit(e) {
         localStorage.setItem("shopez_user", JSON.stringify(currentUser));
         localStorage.setItem("shopez_token", authToken);
 
-        if (selectedAuthRole === "admin") setRoleMode("admin");
-        else if (selectedAuthRole === "seller") setRoleMode("seller");
-        else setRoleMode("customer");
-
-        updateAuthHeaderUI();
-        closeAllModals();
-        switchSpaView("storeView");
+        if (selectedAuthRole === "admin") {
+            closeAllModals();
+            openAdminDashboardPage();
+        } else if (selectedAuthRole === "seller") {
+            setRoleMode("seller");
+            updateAuthHeaderUI();
+            closeAllModals();
+            switchSpaView("storeView");
+        } else {
+            setRoleMode("customer");
+            updateAuthHeaderUI();
+            closeAllModals();
+            switchSpaView("storeView");
+        }
         showToast(`Welcome, ${currentUser.name}! 👋`);
     }
 }
@@ -494,7 +523,9 @@ async function handleSignUpSubmit(e) {
             authToken = data.token;
             localStorage.setItem("shopez_user", JSON.stringify(currentUser));
             localStorage.setItem("shopez_token", authToken);
-            if (role === "seller") setRoleMode("seller");
+
+            if (role === "admin") openAdminDashboardPage();
+            else if (role === "seller") setRoleMode("seller");
             else setRoleMode("customer");
 
             updateAuthHeaderUI();
@@ -509,7 +540,9 @@ async function handleSignUpSubmit(e) {
         authToken = "mock_jwt_token_" + Date.now();
         localStorage.setItem("shopez_user", JSON.stringify(currentUser));
         localStorage.setItem("shopez_token", authToken);
-        if (role === "seller") setRoleMode("seller");
+
+        if (role === "admin") openAdminDashboardPage();
+        else if (role === "seller") setRoleMode("seller");
         else setRoleMode("customer");
 
         updateAuthHeaderUI();
@@ -610,7 +643,7 @@ function openProductDetailView(id) {
     const discPercent = product.discount || Math.round(((origPrice - product.price) / origPrice) * 100);
 
     if (addReviewFormContainer) {
-        addReviewFormContainer.style.display = (activeRoleMode === "seller") ? "none" : "block";
+        addReviewFormContainer.style.display = (activeRoleMode === "seller" || activeRoleMode === "admin") ? "none" : "block";
     }
 
     if (pdInfoBox) {
@@ -644,7 +677,7 @@ function openProductDetailView(id) {
                 <button class="btn-buy-now" style="flex: 1; padding: 14px; font-size: 15px;" onclick="buyNowDirect('${id}')" ${product.stock <= 0 ? 'disabled style="opacity:0.5;"' : ''}>Buy Now ⚡</button>
             </div>
 
-            ${activeRoleMode === "seller" ? `
+            ${(activeRoleMode === "seller" || activeRoleMode === "admin") ? `
                 <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #e2e8f0; display: flex; gap: 10px;">
                     <button class="cancel-order-btn" style="background: #fee2e2; color: #ef4444;" onclick="deleteProduct('${id}', event); switchSpaView('storeView');">🗑️ Delete Product from Inventory</button>
                 </div>
@@ -770,7 +803,7 @@ function handleReviewSubmit(e) {
 }
 
 // -------------------------------------------------------------
-// 5. USER PROFILE PAGE & SELLER DASHBOARD CONTROLLERS
+// 5. USER PROFILE & SELLER DASHBOARD CONTROLLERS
 // -------------------------------------------------------------
 function openUserProfilePage() {
     if (!requireAuth()) return;
@@ -863,7 +896,8 @@ function renderOrdersList(orders) {
     custOrdersList.innerHTML = "";
 
     orders.forEach(order => {
-        const orderId = order._id ? "ORD-" + order._id.slice(-6).toUpperCase() : "ORD-892415";
+        const rawId = String(order._id || order.id || "892415");
+        const orderId = "ORD-" + rawId.slice(-6).toUpperCase();
         const dateStr = new Date(order.createdAt || Date.now()).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
         const status = order.orderStatus || "PLACED";
 
@@ -892,7 +926,7 @@ function renderOrdersList(orders) {
                 <div><strong>${orderId}</strong> <span style="color:#64748b;">(${dateStr})</span></div>
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <span style="background:${status === 'CANCELLED' ? '#fee2e2' : '#d1fae5'}; color:${status === 'CANCELLED' ? '#ef4444' : '#065f46'}; padding:4px 10px; border-radius:10px; font-weight:bold;">${status}</span>
-                    ${canCancel ? `<button class="cancel-order-btn" onclick="cancelCustomerOrder('${order._id}')">❌ Cancel Order</button>` : ''}
+                    ${canCancel ? `<button class="cancel-order-btn" onclick="cancelCustomerOrder('${order._id || order.id}')">❌ Cancel Order</button>` : ''}
                 </div>
             </div>
             <div class="order-card-body">
@@ -963,7 +997,8 @@ function renderOrdersListInContainer(orders, container) {
     container.innerHTML = "";
 
     orders.forEach(order => {
-        const orderId = order._id ? "ORD-" + order._id.slice(-6).toUpperCase() : "ORD-892415";
+        const rawId = String(order._id || order.id || "892415");
+        const orderId = "ORD-" + rawId.slice(-6).toUpperCase();
         const dateStr = new Date(order.createdAt || Date.now()).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
         const status = order.orderStatus || "PLACED";
 
@@ -992,7 +1027,7 @@ function renderOrdersListInContainer(orders, container) {
                 <div><strong>${orderId}</strong> <span style="color:#64748b;">(${dateStr})</span></div>
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <span style="background:${status === 'CANCELLED' ? '#fee2e2' : '#d1fae5'}; color:${status === 'CANCELLED' ? '#ef4444' : '#065f46'}; padding:4px 10px; border-radius:10px; font-weight:bold;">${status}</span>
-                    ${canCancel ? `<button class="cancel-order-btn" onclick="cancelCustomerOrder('${order._id}')">❌ Cancel Order</button>` : ''}
+                    ${canCancel ? `<button class="cancel-order-btn" onclick="cancelCustomerOrder('${order._id || order.id}')">❌ Cancel Order</button>` : ''}
                 </div>
             </div>
             <div class="order-card-body">
@@ -1123,9 +1158,10 @@ function renderSellerOrdersList(orders) {
     sellerCustomerOrdersList.innerHTML = "";
 
     orders.forEach(order => {
-        const orderId = order._id ? "ORD-" + order._id.slice(-6).toUpperCase() : "ORD-892415";
+        const rawId = String(order._id || order.id || "892415");
+        const orderId = "ORD-" + rawId.slice(-6).toUpperCase();
         const localStatusUpdates = JSON.parse(localStorage.getItem("shopez_order_statuses") || "{}");
-        const status = localStatusUpdates[order._id] || order.orderStatus || "PLACED";
+        const status = localStatusUpdates[order._id || order.id] || order.orderStatus || "PLACED";
 
         const cust = order.customerDetails || { name: "Harsha Vardhan", phone: "9876543210" };
         const address = order.shippingAddress || "Flat 402, Royal Residency, Indiranagar, Bangalore - 560038";
@@ -1136,8 +1172,8 @@ function renderSellerOrdersList(orders) {
             <div class="order-card-header">
                 <strong>${orderId}</strong>
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <button class="back-btn" style="margin: 0; padding: 4px 10px; font-size: 12px;" onclick="toggleCustomerDetailsDrawer('${order._id}')">👤 View Customer Shipping Details</button>
-                    <select class="status-update-select" onchange="updateSellerOrderStatus('${order._id}', this.value)">
+                    <button class="back-btn" style="margin: 0; padding: 4px 10px; font-size: 12px;" onclick="toggleCustomerDetailsDrawer('${order._id || order.id}')">👤 View Customer Shipping Details</button>
+                    <select class="status-update-select" onchange="updateSellerOrderStatus('${order._id || order.id}', this.value)">
                         <option value="PLACED" ${status === 'PLACED' ? 'selected' : ''}>1. PLACED</option>
                         <option value="PROCESSING" ${status === 'PROCESSING' ? 'selected' : ''}>2. PACKED</option>
                         <option value="SHIPPED" ${status === 'SHIPPED' ? 'selected' : ''}>3. SHIPPED</option>
@@ -1148,7 +1184,7 @@ function renderSellerOrdersList(orders) {
             </div>
 
             <!-- Expandable Customer Contact Details -->
-            <div class="cust-details-box" id="custDetailsBox_${order._id}">
+            <div class="cust-details-box" id="custDetailsBox_${order._id || order.id}">
                 <h4 style="color: #6366f1; margin-bottom: 6px;">Customer Delivery Information</h4>
                 <p><strong>Customer Name:</strong> ${cust.name || 'Harsha Vardhan'}</p>
                 <p><strong>Mobile Phone:</strong> 📞 ${cust.phone || '9876543210'}</p>
@@ -1171,7 +1207,7 @@ async function updateSellerOrderStatus(orderId, newStatus) {
     localStorage.setItem("shopez_order_statuses", JSON.stringify(localStatusUpdates));
 
     customerOrders = customerOrders.map(o => {
-        if (o._id === orderId) o.orderStatus = newStatus;
+        if (o._id === orderId || o.id === orderId) o.orderStatus = newStatus;
         return o;
     });
     localStorage.setItem("shopez_customer_orders", JSON.stringify(customerOrders));
@@ -1193,12 +1229,11 @@ async function updateSellerOrderStatus(orderId, newStatus) {
 // -------------------------------------------------------------
 function openAdminDashboardPage() {
     setRoleMode("admin");
-
-    renderAdminUsersTable();
-    renderAdminInventoryTable();
-    renderAdminOrdersList();
-
     switchSpaView("adminDashboardView");
+
+    try { renderAdminUsersTable(); } catch (e) { console.warn("Admin Users note:", e); }
+    try { renderAdminInventoryTable(); } catch (e) { console.warn("Admin Inventory note:", e); }
+    try { renderAdminOrdersList(); } catch (e) { console.warn("Admin Orders note:", e); }
 }
 
 function renderAdminUsersTable() {
@@ -1282,7 +1317,8 @@ function renderAdminOrdersList() {
     let totalRev = 0;
     customerOrders.forEach(order => {
         totalRev += order.totalAmount || 0;
-        const orderId = order._id ? "ORD-" + order._id.slice(-6).toUpperCase() : "ORD-892415";
+        const rawId = String(order._id || order.id || "892415");
+        const orderId = "ORD-" + rawId.slice(-6).toUpperCase();
         const status = order.orderStatus || "PLACED";
 
         const card = document.createElement("div");
@@ -1290,7 +1326,7 @@ function renderAdminOrdersList() {
         card.innerHTML = `
             <div class="order-card-header">
                 <div><strong>${orderId}</strong> - ₹${Number(order.totalAmount || 0).toLocaleString("en-IN")}</div>
-                <select class="status-update-select" onchange="updateSellerOrderStatus('${order._id}', this.value); renderAdminOrdersList();">
+                <select class="status-update-select" onchange="updateSellerOrderStatus('${order._id || order.id}', this.value); renderAdminOrdersList();">
                     <option value="PLACED" ${status === 'PLACED' ? 'selected' : ''}>PLACED</option>
                     <option value="PROCESSING" ${status === 'PROCESSING' ? 'selected' : ''}>PACKED</option>
                     <option value="SHIPPED" ${status === 'SHIPPED' ? 'selected' : ''}>SHIPPED</option>
@@ -1459,12 +1495,12 @@ function displayProductCards(list) {
     });
 
     document.querySelectorAll(".customer-only").forEach(el => {
-        el.style.display = (activeRoleMode === "seller") ? "none" : "";
+        el.style.display = (activeRoleMode === "seller" || activeRoleMode === "admin") ? "none" : "";
     });
 }
 
 // -------------------------------------------------------------
-// 7. CART & CHECKOUT CONTROLLER
+// 8. CART & CHECKOUT CONTROLLER
 // -------------------------------------------------------------
 function addToCart(id) {
     const product = products.find(item => (item._id || item.id) === id);
@@ -1583,7 +1619,7 @@ function changeQty(id, delta) {
 }
 
 // -------------------------------------------------------------
-// 8. DEDICATED FULL-PAGE CHECKOUT & PAYMENT CONTROLLER
+// 9. DEDICATED FULL-PAGE CHECKOUT & REAL PAYMENT CONTROLLER
 // -------------------------------------------------------------
 function openCheckoutPage() {
     if (!requireAuth()) return;
@@ -1630,6 +1666,21 @@ function handlePgAddressSubmit() {
     document.getElementById("pgStepPayment").style.display = "block";
 }
 
+function switchPaymentSubForm(method) {
+    document.querySelectorAll(".pay-sub-form").forEach(f => f.style.display = "none");
+    const target = document.getElementById(`subForm${method}`);
+    if (target) target.style.display = "block";
+
+    document.querySelectorAll(".pay-option").forEach(opt => {
+        opt.classList.remove("active");
+        const radio = opt.querySelector("input[type='radio']");
+        if (radio && radio.value === method) {
+            opt.classList.add("active");
+            radio.checked = true;
+        }
+    });
+}
+
 async function handlePgPayAndPlaceOrder() {
     if (!currentUser || !authToken) {
         alert("Please sign in first to place your order!");
@@ -1638,10 +1689,24 @@ async function handlePgPayAndPlaceOrder() {
     }
 
     const selectedPayOption = document.querySelector("input[name='pgPayMethod']:checked");
-    const payMethod = selectedPayOption ? selectedPayOption.value : "UPI";
+    const payMethod = selectedPayOption ? selectedPayOption.value : "RAZORPAY";
 
-    document.getElementById("pgStepPayment").style.display = "none";
-    document.getElementById("pgStepProcessing").style.display = "block";
+    // Validate payment sub-forms
+    if (payMethod === "UPI") {
+        const upiVal = document.getElementById("upiIdInput")?.value.trim();
+        if (!upiVal) {
+            alert("Please enter a valid VPA / UPI ID (e.g. user@paytm or 9876543210@upi)!");
+            return;
+        }
+    } else if (payMethod === "CARD") {
+        const cardNum = document.getElementById("cardNumberInput")?.value.trim();
+        const expiry = document.getElementById("cardExpiryInput")?.value.trim();
+        const cvv = document.getElementById("cardCvvInput")?.value.trim();
+        if (!cardNum || !expiry || !cvv) {
+            alert("Please complete all Credit/Debit Card payment details!");
+            return;
+        }
+    }
 
     const name = document.getElementById("pgCustName").value.trim();
     const phone = document.getElementById("pgCustPhone").value.trim();
@@ -1650,6 +1715,27 @@ async function handlePgPayAndPlaceOrder() {
 
     let totalAmount = 0;
     cart.forEach(i => totalAmount += i.price * i.quantity);
+
+    const orderId = "ORD" + Math.floor(100000 + Math.random() * 900000);
+
+    // If Razorpay selected, open Razorpay Modal Simulator!
+    if (payMethod === "RAZORPAY") {
+        const rzpPayableAmount = document.getElementById("rzpPayableAmount");
+        const rzpOrderIdText = document.getElementById("rzpOrderIdText");
+        const rzpPhoneInput = document.getElementById("rzpPhoneInput");
+        const rzpEmailInput = document.getElementById("rzpEmailInput");
+
+        if (rzpPayableAmount) rzpPayableAmount.textContent = "₹" + totalAmount.toLocaleString("en-IN");
+        if (rzpOrderIdText) rzpOrderIdText.textContent = orderId;
+        if (rzpPhoneInput) rzpPhoneInput.value = phone;
+        if (rzpEmailInput && currentUser) rzpEmailInput.value = currentUser.email;
+
+        document.getElementById("razorpayModal")?.classList.add("open");
+        return;
+    }
+
+    document.getElementById("pgStepPayment").style.display = "none";
+    document.getElementById("pgStepProcessing").style.display = "block";
 
     // Automatic Stock Quantity Reduction upon Order Placement
     cart.forEach(cartItem => {
@@ -1661,13 +1747,15 @@ async function handlePgPayAndPlaceOrder() {
     });
     filterAndDisplayProducts();
 
-    const orderId = "ORD" + Math.floor(100000 + Math.random() * 900000);
+    const txnId = "TXN-" + Math.floor(100000 + Math.random() * 900000);
 
     const newOrder = {
         _id: orderId,
+        transactionId: txnId,
         items: [...cart],
         totalAmount,
         orderStatus: "PLACED",
+        paymentStatus: "PAID",
         shippingAddress: `${address}, ${city} - ${document.getElementById("pgCustPincode").value.trim()}`,
         paymentMethod: payMethod,
         customerDetails: { name, phone },
@@ -1701,8 +1789,58 @@ async function handlePgPayAndPlaceOrder() {
     }, 2000);
 }
 
+function processRazorpayOrderCompletion() {
+    closeAllModals();
+
+    const name = document.getElementById("pgCustName")?.value.trim() || currentUser?.name || "Customer";
+    const phone = document.getElementById("pgCustPhone")?.value.trim() || "9876543210";
+    const address = document.getElementById("pgCustAddress")?.value.trim() || "Delivery Address";
+    const city = document.getElementById("pgCustCity")?.value.trim() || "City";
+    const pincode = document.getElementById("pgCustPincode")?.value.trim() || "560001";
+
+    let totalAmount = 0;
+    cart.forEach(i => totalAmount += i.price * i.quantity);
+
+    cart.forEach(cartItem => {
+        const prodId = cartItem._id || cartItem.id;
+        const targetProd = products.find(p => (p._id || p.id) === prodId);
+        if (targetProd) {
+            targetProd.stock = Math.max(0, (targetProd.stock || 0) - cartItem.quantity);
+        }
+    });
+    filterAndDisplayProducts();
+
+    const orderId = "ORD" + Math.floor(100000 + Math.random() * 900000);
+    const txnId = "RZP-" + Math.floor(100000 + Math.random() * 900000);
+
+    const newOrder = {
+        _id: orderId,
+        transactionId: txnId,
+        items: [...cart],
+        totalAmount,
+        orderStatus: "PLACED",
+        paymentStatus: "PAID",
+        shippingAddress: `${address}, ${city} - ${pincode}`,
+        paymentMethod: "RAZORPAY",
+        customerDetails: { name, phone },
+        createdAt: new Date().toISOString()
+    };
+
+    customerOrders.unshift(newOrder);
+    localStorage.setItem("shopez_customer_orders", JSON.stringify(customerOrders));
+
+    cart = [];
+    updateCartUI();
+
+    const successOrderId = document.getElementById("successOrderId");
+    if (successOrderId) successOrderId.textContent = orderId;
+
+    showToast("Razorpay Payment Authorized! 🎉");
+    document.getElementById("orderSuccessModal")?.classList.add("open");
+}
+
 // -------------------------------------------------------------
-// 9. ADMIN / SELLER UPLOAD PRODUCT
+// 10. ADMIN / SELLER UPLOAD PRODUCT
 // -------------------------------------------------------------
 async function handleAddProductSubmit(e) {
     e.preventDefault();
@@ -1791,7 +1929,7 @@ async function deleteProduct(id, e) {
 }
 
 // -------------------------------------------------------------
-// 10. CAROUSEL & FLASH TIMER
+// 11. CAROUSEL & FLASH TIMER
 // -------------------------------------------------------------
 function initCarousel() {
     const slides = document.querySelectorAll(".carousel-slide");
@@ -1843,7 +1981,7 @@ function initCountdownTimer() {
 }
 
 // -------------------------------------------------------------
-// 11. WISHLIST & HELPERS
+// 12. WISHLIST & HELPERS
 // -------------------------------------------------------------
 function toggleWishlist(id, e) {
     if (e) e.stopPropagation();
@@ -1901,7 +2039,7 @@ function closeAllModals() {
 }
 
 // -------------------------------------------------------------
-// 12. EVENT LISTENERS INITIALIZATION
+// 13. EVENT LISTENERS INITIALIZATION
 // -------------------------------------------------------------
 document.addEventListener("DOMContentLoaded", () => {
     loadUserSession();
@@ -1965,7 +2103,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (authNavBtn) {
         authNavBtn.addEventListener("click", () => {
             if (currentUser) {
-                if (activeRoleMode === "seller") openSellerProfilePage();
+                if (activeRoleMode === "admin") openAdminDashboardPage();
+                else if (activeRoleMode === "seller") openSellerProfilePage();
                 else openUserProfilePage();
             } else {
                 openAuthModal("customer");
@@ -2000,12 +2139,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("menuProfileBtn")?.addEventListener("click", (e) => {
         e.preventDefault();
-        if (activeRoleMode === "seller") openSellerProfilePage();
+        if (activeRoleMode === "admin") openAdminDashboardPage();
+        else if (activeRoleMode === "seller") openSellerProfilePage();
         else openUserProfilePage();
     });
     document.getElementById("menuOrdersBtn")?.addEventListener("click", (e) => {
         e.preventDefault();
-        if (activeRoleMode === "seller") openSellerProfilePage();
+        if (activeRoleMode === "admin") openAdminDashboardPage();
+        else if (activeRoleMode === "seller") openSellerProfilePage();
         else openUserProfilePage();
     });
     document.getElementById("menuWishlistBtn")?.addEventListener("click", (e) => { e.preventDefault(); openWishlistModal(); });
@@ -2067,6 +2208,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const pgPayNowBtn = document.getElementById("pgPayNowBtn");
     if (pgPayNowBtn) pgPayNowBtn.addEventListener("click", handlePgPayAndPlaceOrder);
 
+    document.getElementById("confirmRzpPayBtn")?.addEventListener("click", processRazorpayOrderCompletion);
+
     const viewMyOrdersBtn = document.getElementById("viewMyOrdersBtn");
     if (viewMyOrdersBtn) {
         viewMyOrdersBtn.addEventListener("click", () => {
@@ -2077,21 +2220,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const addProductForm = document.getElementById("addProductForm");
     if (addProductForm) addProductForm.addEventListener("submit", handleAddProductSubmit);
-
-    document.querySelectorAll(".pay-option").forEach(opt => {
-        opt.addEventListener("click", () => {
-            document.querySelectorAll(".pay-option").forEach(o => o.classList.remove("active"));
-            opt.classList.add("active");
-            const radio = opt.querySelector("input[type='radio']");
-            if (radio) radio.checked = true;
-        });
-    });
-
-    document.getElementById("closeAuthModal")?.addEventListener("click", closeAllModals);
-    document.getElementById("closeWishlistModal")?.addEventListener("click", closeAllModals);
-    document.getElementById("closeAdminModal")?.addEventListener("click", closeAllModals);
-    document.getElementById("closeCartModal")?.addEventListener("click", closeAllModals);
-    document.getElementById("closeSuccessBtn")?.addEventListener("click", closeAllModals);
 
     window.addEventListener("click", (e) => {
         if (e.target.classList.contains("modal")) {

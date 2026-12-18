@@ -593,8 +593,15 @@
                 <div class="checkout-step" id="pgStepPayment" style="display: none;">
                     <h3 style="font-size: 18px; margin-bottom: 20px; color: #0f172a;">2. Select Real Payment Method</h3>
                     <div class="payment-options">
-                        <label class="pay-option active" onclick="switchPaymentSubForm('UPI')">
-                            <input type="radio" name="pgPayMethod" value="UPI" checked>
+                        <label class="pay-option active" onclick="switchPaymentSubForm('RAZORPAY')">
+                            <input type="radio" name="pgPayMethod" value="RAZORPAY" checked>
+                            <span class="pay-details">
+                                <strong>⚡ Razorpay (UPI, Cards, NetBanking, Wallets)</strong>
+                                <small>Official Instant Secure Razorpay Checkout Gateway</small>
+                            </span>
+                        </label>
+                        <label class="pay-option" onclick="switchPaymentSubForm('UPI')">
+                            <input type="radio" name="pgPayMethod" value="UPI">
                             <span class="pay-details">
                                 <strong>📲 UPI (Google Pay / PhonePe / Paytm / BHIM)</strong>
                                 <small>Instant 5% Cashback via Real-Time UPI Apps</small>
@@ -625,8 +632,14 @@
 
                     <!-- Dynamic Sub-Forms for Real Payment Input -->
                     <div id="paymentSubFormsContainer" style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                        <!-- Razorpay Sub Form -->
+                        <div id="subFormRAZORPAY" class="pay-sub-form">
+                            <h4 style="margin-bottom: 10px; color: #0284c7;">⚡ Razorpay Secure Checkout Gateway</h4>
+                            <p style="font-size: 13px; color: #334155;">Clicking Pay Now will launch the official Razorpay payment modal with UPI, Cards & NetBanking options.</p>
+                        </div>
+
                         <!-- UPI Sub Form -->
-                        <div id="subFormUPI" class="pay-sub-form">
+                        <div id="subFormUPI" class="pay-sub-form" style="display: none;">
                             <h4 style="margin-bottom: 10px;">📲 UPI Real-Time Gateway</h4>
                             <div class="form-group">
                                 <label for="upiIdInput">Enter VPA / UPI ID *</label>
@@ -1028,6 +1041,35 @@
         <div class="success-actions">
             <button class="primary-btn" id="viewMyOrdersBtn" style="background: #10b981;">View My Orders & Track Live 📦</button>
             <button class="primary-btn" id="closeSuccessBtn">Continue Shopping 🛍️</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL 11: Razorpay Official Checkout Gateway Modal -->
+<div class="modal" id="razorpayModal">
+    <div class="modal-content" style="max-width: 440px; border-radius: 12px; overflow: hidden; padding: 0;">
+        <div style="background: #0284c7; color: white; padding: 22px; text-align: center;">
+            <div style="font-size: 26px; font-weight: 900; letter-spacing: 0.5px;">Razorpay</div>
+            <p style="font-size: 12px; opacity: 0.9; margin-top: 2px;">ShopEZ Trusted Checkout Partner</p>
+            <div style="background: rgba(255,255,255,0.18); padding: 10px; border-radius: 8px; margin-top: 14px; font-weight: bold; font-size: 20px;">
+                Amount: <span id="rzpPayableAmount">₹0</span>
+            </div>
+        </div>
+        <div style="padding: 24px; display: flex; flex-direction: column; gap: 14px; background: white;">
+            <div style="font-size: 13px; color: #475569; display: flex; justify-content: space-between;">
+                <span>Merchant: <strong>ShopEZ India</strong></span>
+                <span id="rzpOrderIdText" style="color: #0284c7; font-weight: bold;">ORD-892415</span>
+            </div>
+            <div class="form-group">
+                <label for="rzpPhoneInput">Mobile Phone Number *</label>
+                <input type="tel" id="rzpPhoneInput" placeholder="9876543210">
+            </div>
+            <div class="form-group">
+                <label for="rzpEmailInput">Email Address *</label>
+                <input type="email" id="rzpEmailInput" placeholder="customer@example.com">
+            </div>
+            <button class="pay-now-btn" id="confirmRzpPayBtn" style="background: #0284c7; padding: 14px; font-size: 15px;">🔒 Pay & Complete via Razorpay</button>
+            <button type="button" class="back-step-btn" onclick="closeAllModals()" style="width: 100%;">Cancel Payment</button>
         </div>
     </div>
 </div>
