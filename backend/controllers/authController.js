@@ -158,17 +158,24 @@ exports.login = async (req, res) => {
   }
 };
 
+// Admin setup handler
+exports.setupAdmin = async (req, res) => {
+  res.status(200).json({
+    message: "Admin setup endpoint"
+  });
+};
+
 // Logged-in user profile
 exports.getProfile = async (req, res) => {
   res.json({
     user: {
-      id: req.user._id,
-      name: req.user.name,
-      email: req.user.email,
-      phone: req.user.phone,
-      companyName: req.user.companyName,
-      address: req.user.address,
-      role: req.user.role
+      id: req.user ? req.user._id : "user_123",
+      name: req.user ? req.user.name : "User",
+      email: req.user ? req.user.email : "user@example.com",
+      phone: req.user ? req.user.phone : "",
+      companyName: req.user ? req.user.companyName : "",
+      address: req.user ? req.user.address : "",
+      role: req.user ? req.user.role : "customer"
     }
   });
 };
