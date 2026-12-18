@@ -60,11 +60,6 @@
             <span class="icon">🏢</span> Seller Dashboard
         </button>
 
-        <!-- Admin Nav Button -->
-        <button class="nav-btn admin-dash-btn" id="openAdminDashboardNavBtn" style="display: none; background: #dc2626; color: white;">
-            <span class="icon">👑</span> Master Admin Portal
-        </button>
-
         <!-- User Account Dropdown -->
         <div class="user-dropdown-container">
             <button class="nav-btn login-btn" id="authNavBtn">
@@ -96,11 +91,11 @@
     </div>
 </header>
 
-<!-- VIEW 0: LANDING & LOGIN SELECTION PAGE (Customer, Seller & Admin Portals) -->
+<!-- VIEW 0: LANDING & LOGIN SELECTION PAGE (Customer, Seller & Guest Entry) -->
 <section class="spa-view active" id="landingView">
     <div class="landing-hero">
         <div class="landing-logo">Shop<span>EZ</span> PRO</div>
-        <span class="slide-tag">ENTERPRISE MULTI-ROLE E-COMMERCE PORTAL</span>
+        <span class="slide-tag">ENTERPRISE E-COMMERCE PORTAL</span>
         <h1>Welcome to ShopEZ Portal</h1>
         <p>Please select your account portal to sign in and enter the store:</p>
 
@@ -108,8 +103,8 @@
             <!-- Customer Card -->
             <div class="landing-card" id="cardCustomerAuth">
                 <div class="landing-card-icon">🛍️</div>
-                <h3>Customer / Buyer Portal</h3>
-                <p>Sign in or register as a customer to shop flagship deals, save wishlist items, complete express payments, and track live deliveries.</p>
+                <h3>Customer / Buyer Login</h3>
+                <p>Sign in or register as a customer to shop flagship deals, save wishlist items, complete Razorpay express payments, and track live deliveries.</p>
                 <button class="landing-card-btn btn-cust">Customer Sign In / Register ➔</button>
             </div>
 
@@ -119,14 +114,6 @@
                 <h3>Seller & Shop Admin Portal</h3>
                 <p>Sign in or register your Shop / Company Name to manage store inventory, stock quantities, sales charts, and customer order tracking.</p>
                 <button class="landing-card-btn btn-seller">Seller Sign In / Register ➔</button>
-            </div>
-
-            <!-- Master Admin Card -->
-            <div class="landing-card" id="cardAdminAuth" style="border-color: #fca5a5;">
-                <div class="landing-card-icon">👑</div>
-                <h3>System Admin Portal</h3>
-                <p>Master Control Panel to oversee system revenue, manage all customer and seller accounts, products, and platform orders.</p>
-                <button class="landing-card-btn" style="background: #dc2626; color: white;">Admin Master Login ➔</button>
             </div>
 
             <!-- Guest Card -->
@@ -280,8 +267,8 @@
         <div class="pd-offers-strip">
             <h3>⚡ Available Offers & Bank Cashbacks</h3>
             <ul class="offers-list">
+                <li>🏷️ <strong>Razorpay Offer:</strong> Instant 5% Cashback via Razorpay UPI & Cards.</li>
                 <li>🏷️ <strong>Bank Offer:</strong> 10% Instant Discount on SBI & HDFC Credit Cards up to ₹1,500.</li>
-                <li>🏷️ <strong>UPI Offer:</strong> Extra ₹500 Cashback when paying via Google Pay / PhonePe / Paytm.</li>
                 <li>🏷️ <strong>Warranty:</strong> 1 Year Official Brand Warranty + 7 Days Replacement Guarantee.</li>
             </ul>
         </div>
@@ -550,14 +537,14 @@
     </div>
 </section>
 
-<!-- VIEW 5: DEDICATED FULL-PAGE CHECKOUT & REAL PAYMENT VIEW -->
+<!-- VIEW 5: DEDICATED FULL-PAGE CHECKOUT & RAZORPAY PAYMENT VIEW -->
 <section class="spa-view" id="checkoutView">
     <div class="pd-container" style="max-width: 900px;">
         <button class="back-btn" onclick="switchSpaView('storeView')">⬅ Back to Storefront</button>
 
         <div style="background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
             <h2 style="font-size: 24px; font-weight: 800; color: #0f172a; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px;">
-                💳 Express Order Placement & Real Payment Gateway
+                💳 Express Order Placement & Razorpay Payment Gateway
             </h2>
 
             <div class="checkout-body">
@@ -589,9 +576,9 @@
                     </form>
                 </div>
 
-                <!-- Step 2: Interactive Real Payment Gateway Forms -->
+                <!-- Step 2: Interactive Payment Gateway Forms -->
                 <div class="checkout-step" id="pgStepPayment" style="display: none;">
-                    <h3 style="font-size: 18px; margin-bottom: 20px; color: #0f172a;">2. Select Real Payment Method</h3>
+                    <h3 style="font-size: 18px; margin-bottom: 20px; color: #0f172a;">2. Select Payment Method</h3>
                     <div class="payment-options">
                         <label class="pay-option active" onclick="switchPaymentSubForm('RAZORPAY')">
                             <input type="radio" name="pgPayMethod" value="RAZORPAY" checked>
@@ -630,7 +617,7 @@
                         </label>
                     </div>
 
-                    <!-- Dynamic Sub-Forms for Real Payment Input -->
+                    <!-- Dynamic Sub-Forms for Payment Input -->
                     <div id="paymentSubFormsContainer" style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 20px; border-radius: 10px; margin: 20px 0;">
                         <!-- Razorpay Sub Form -->
                         <div id="subFormRAZORPAY" class="pay-sub-form">
@@ -700,7 +687,7 @@
 
                     <div class="step-actions">
                         <button type="button" class="back-step-btn" id="pgBackToAddressBtn">⬅ Back</button>
-                        <button type="button" class="pay-now-btn" id="pgPayNowBtn">🔒 Authorize Payment & Place Order Now</button>
+                        <button type="button" class="pay-now-btn" id="pgPayNowBtn">🔒 Pay & Complete Order via Razorpay</button>
                     </div>
                 </div>
 
@@ -709,98 +696,6 @@
                     <div class="spinner-loader"></div>
                     <h3 style="margin-top: 25px; color: #0f172a; font-size: 20px;">Connecting to Bank Payment Gateway...</h3>
                     <p style="color: #64748b; margin-top: 8px;">Simulating 3D Secure Authorization & Token Generation...</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- VIEW 6: MASTER SYSTEM ADMIN PORTAL & CONTROL DASHBOARD -->
-<section class="spa-view" id="adminDashboardView">
-    <div class="pd-container">
-        <div class="seller-header-card" style="background: linear-gradient(135deg, #7f1d1d, #991b1b, #dc2626); color: white;">
-            <div class="avatar-circle" style="background: white; color: #dc2626; font-weight: 900;">👑</div>
-            <div>
-                <h2>Master System Admin Control Panel</h2>
-                <p>Full Administrative Access & Data Management for Customers & Sellers</p>
-            </div>
-            <button class="cancel-order-btn" onclick="handleLogout()" style="margin-left: auto; background: white; color: #dc2626; font-weight: 900; border: none;">🚪 Sign Out</button>
-        </div>
-
-        <!-- Platform System Metrics -->
-        <div class="analytics-cards-grid" style="margin: 20px 0;">
-            <div class="metric-card">
-                <span class="metric-label">Total Platform Revenue</span>
-                <h2 class="metric-value" id="adminTotalRevenue">₹5,40,000</h2>
-                <span class="metric-trend green">System Total</span>
-            </div>
-            <div class="metric-card">
-                <span class="metric-label">Registered Accounts</span>
-                <h2 class="metric-value" id="adminTotalUsers">12 Accounts</h2>
-                <span class="metric-trend blue">Customers & Sellers</span>
-            </div>
-            <div class="metric-card">
-                <span class="metric-label">Total Listed Products</span>
-                <h2 class="metric-value" id="adminTotalProducts">8 Items</h2>
-                <span class="metric-trend green">Live Catalog</span>
-            </div>
-            <div class="metric-card">
-                <span class="metric-label">Total Platform Orders</span>
-                <h2 class="metric-value" id="adminTotalOrders">15 Orders</h2>
-                <span class="metric-trend blue">Processed</span>
-            </div>
-        </div>
-
-        <!-- Master System Tables -->
-        <div class="profile-sections-grid">
-            <!-- Manage Users Table -->
-            <div class="prof-card" style="grid-column: span 3;">
-                <h3>👤 Master System Users & Access Control</h3>
-                <div class="table-responsive" style="margin-top: 15px;">
-                    <table class="inventory-table">
-                        <thead>
-                            <tr>
-                                <th>User Name</th>
-                                <th>Email Address</th>
-                                <th>Account Role</th>
-                                <th>Company / Shop Name</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="adminUsersTableBody">
-                            <!-- Rows -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Master Inventory Table -->
-            <div class="prof-card" style="grid-column: span 3;">
-                <h3>📦 Master System Inventory (All Sellers)</h3>
-                <div class="table-responsive" style="margin-top: 15px;">
-                    <table class="inventory-table">
-                        <thead>
-                            <tr>
-                                <th>Product Details</th>
-                                <th>Seller / Company Name</th>
-                                <th>Category</th>
-                                <th>Price</th>
-                                <th>Stock Qty</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="adminInventoryTableBody">
-                            <!-- Rows -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Master Platform Orders Table -->
-            <div class="prof-card" style="grid-column: span 3;">
-                <h3>🚚 Master Platform Orders & Shipment Override</h3>
-                <div id="adminOrdersList" style="margin-top: 15px;">
-                    <!-- Orders -->
                 </div>
             </div>
         </div>
@@ -825,9 +720,9 @@
             <a href="#">Customer Support</a>
         </div>
         <div class="footer-col">
-            <h4>SELLER & ADMIN PORTAL</h4>
+            <h4>SELLER PORTAL</h4>
             <a href="#" onclick="openSellerProfilePage(); return false;">Seller Portal & Company Profile</a>
-            <a href="#" onclick="openAdminDashboardPage(); return false;">Master Admin Portal</a>
+            <a href="#" onclick="openSellerProfilePage(); return false;">Inventory Stock Control</a>
         </div>
         <div class="footer-col">
             <h4>CONNECT WITH US</h4>
@@ -842,7 +737,7 @@
         <div class="payment-icons">
             <span>💳 Visa</span>
             <span>💳 Mastercard</span>
-            <span>📲 UPI / GPay</span>
+            <span>📲 Razorpay / UPI</span>
             <span>💵 Cash On Delivery</span>
         </div>
     </div>
@@ -861,7 +756,6 @@
             <div class="auth-role-pills">
                 <button class="role-pill active" id="pillCustomerBtn">🛍️ Customer / Buyer</button>
                 <button class="role-pill" id="pillSellerBtn">🏢 Seller / Shop Admin</button>
-                <button class="role-pill" id="pillAdminBtn">👑 System Admin</button>
             </div>
 
             <div class="auth-tabs">
@@ -877,7 +771,7 @@
                 </div>
                 <div class="form-group">
                     <label for="signInPassword">Password *</label>
-                    <input type="password" id="signInPassword" placeholder="Enter your password" required minlength="6">
+                    <input type="password" id="signInPassword" placeholder="Enter your password" required minlength="5">
                 </div>
                 <button type="submit" class="auth-submit-btn">Sign In to Access Store ➔</button>
             </form>
@@ -901,8 +795,8 @@
                     <input type="tel" id="signUpPhone" placeholder="10-digit mobile number">
                 </div>
                 <div class="form-group">
-                    <label for="signUpPassword">Password (Min 6 chars) *</label>
-                    <input type="password" id="signUpPassword" placeholder="Create your password" required minlength="6">
+                    <label for="signUpPassword">Password (Min 5 chars) *</label>
+                    <input type="password" id="signUpPassword" placeholder="Create your password" required minlength="5">
                 </div>
                 <button type="submit" class="auth-submit-btn">Create Account & Register ➔</button>
             </form>
@@ -1037,7 +931,7 @@
         <div class="success-icon-box">🎉</div>
         <h2>Order Placed & Payment Authorized!</h2>
         <p class="order-id-text">Order ID: <strong id="successOrderId">ORD-892415</strong></p>
-        <p class="success-msg">Thank you for shopping on ShopEZ! Your payment has been authorized. Items will be packed by seller and delivered within 2-3 business days.</p>
+        <p class="success-msg">Thank you for shopping on ShopEZ! Your payment has been authorized via Razorpay. Items will be packed by seller and delivered within 2-3 business days.</p>
         <div class="success-actions">
             <button class="primary-btn" id="viewMyOrdersBtn" style="background: #10b981;">View My Orders & Track Live 📦</button>
             <button class="primary-btn" id="closeSuccessBtn">Continue Shopping 🛍️</button>

@@ -5,13 +5,13 @@ const jwt = require("jsonwebtoken");
 
 const generateToken = (id) => {
   return jwt.sign(
-    { id: id || "master_admin_id" },
+    { id: id || "user_token_id" },
     process.env.JWT_SECRET || "shopez_jwt_secret_key_2026",
     { expiresIn: "7d" }
   );
 };
 
-// User registration (Customer, Seller, or Admin)
+// User registration (Customer or Seller)
 exports.register = async (req, res) => {
   try {
     const { name, email, password, phone, role, companyName, address } = req.body;
@@ -29,8 +29,7 @@ exports.register = async (req, res) => {
     }
 
     const cleanEmail = email.toLowerCase().trim();
-    const isMasterAdminEmail = cleanEmail === "royalharsha2@gmail.com";
-    const assignedRole = isMasterAdminEmail ? "admin" : (role && ["customer", "seller", "admin"].includes(role) ? role : "customer");
+    const assignedRole = role === "seller" ? "seller" : "customer";
 
     if (mongoose.connection.readyState === 1) {
       const existingUser = await User.findOne({ email: cleanEmail });
@@ -48,7 +47,7 @@ exports.register = async (req, res) => {
         email: cleanEmail,
         password: hashedPassword,
         phone: phone || "",
-        companyName: isMasterAdminEmail ? "ShopEZ Master HQ" : (companyName || ""),
+        companyName: companyName || "",
         address: address || "",
         role: assignedRole
       });
@@ -67,17 +66,17 @@ exports.register = async (req, res) => {
         }
       });
     } else {
-      // Memory fallback response
+      // Standalone memory fallback
       const mockId = "user_" + Date.now();
       return res.status(201).json({
-        message: "Registration successful (Live Mode)",
+        message: "Registration successful",
         token: generateToken(mockId),
         user: {
           id: mockId,
           name,
           email: cleanEmail,
           phone: phone || "",
-          companyName: isMasterAdminEmail ? "ShopEZ Master HQ" : (companyName || ""),
+          companyName: companyName || "",
           address: address || "",
           role: assignedRole
         }
@@ -91,7 +90,7 @@ exports.register = async (req, res) => {
   }
 };
 
-// Customer, seller, and Master Admin login
+// Customer and seller login
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -103,46 +102,6 @@ exports.login = async (req, res) => {
     }
 
     const cleanEmail = email.toLowerCase().trim();
-
-    // Guaranteed Master Admin Direct Login Override: royalharsha2@gmail.com / 12345
-    if (cleanEmail === "royalharsha2@gmail.com" && password === "12345") {
-      let masterAdminId = "master_admin_8924";
-
-      if (mongoose.connection.readyState === 1) {
-        try {
-          let dbAdmin = await User.findOne({ email: cleanEmail });
-          if (!dbAdmin) {
-            const hashedPassword = await bcrypt.hash("12345", 12);
-            dbAdmin = await User.create({
-              name: "Harsha Vardhan (Master Admin)",
-              email: cleanEmail,
-              password: hashedPassword,
-              role: "admin",
-              companyName: "ShopEZ Master HQ",
-              phone: "9876543210"
-            });
-          }
-          if (dbAdmin) masterAdminId = dbAdmin._id;
-        } catch (dbErr) {
-          console.warn("DB Master Admin sync note:", dbErr.message);
-        }
-      }
-
-      return res.status(200).json({
-        success: true,
-        message: "Master Admin Login successful",
-        token: generateToken(masterAdminId),
-        user: {
-          id: masterAdminId,
-          name: "Harsha Vardhan (Master Admin)",
-          email: "royalharsha2@gmail.com",
-          phone: "9876543210",
-          companyName: "ShopEZ Master HQ",
-          address: "Headquarters",
-          role: "admin"
-        }
-      });
-    }
 
     if (mongoose.connection.readyState === 1) {
       const user = await User.findOne({ email: cleanEmail }).select("+password");
@@ -177,64 +136,20 @@ exports.login = async (req, res) => {
       });
     } else {
       // Memory fallback login
-      const mockRole = (cleanEmail === "royalharsha2@gmail.com") ? "admin" : (cleanEmail.includes("seller") ? "seller" : "customer");
+      const mockRole = cleanEmail.includes("seller") ? "seller" : "customer";
       return res.status(200).json({
         success: true,
-        message: "Login successful (Live Mode)",
+        message: "Login successful",
         token: generateToken("user_mem_" + Date.now()),
         user: {
           id: "user_mem_" + Date.now(),
           name: email.split("@")[0],
           email: cleanEmail,
           role: mockRole,
-          companyName: mockRole === "seller" ? "Seller Shop Store" : (mockRole === "admin" ? "ShopEZ Master HQ" : "")
+          companyName: mockRole === "seller" ? "Seller Shop Store" : ""
         }
       });
     }
-
-  } catch (error) {
-    res.status(500).json({
-      message: error.message
-    });
-  }
-};
-
-// Initial admin setup
-exports.setupAdmin = async (req, res) => {
-  try {
-    if (!process.env.ADMIN_SETUP_KEY ||
-        req.body.setupKey !== process.env.ADMIN_SETUP_KEY) {
-      return res.status(403).json({
-        message: "Invalid setup key"
-      });
-    }
-
-    const { name, email, password } = req.body;
-
-    if (!name || !email || !password || password.length < 5) {
-      return res.status(400).json({
-        message: "Name, email and password (minimum 5 characters) are required"
-      });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 12);
-
-    const admin = await User.create({
-      name,
-      email: email.toLowerCase().trim(),
-      password: hashedPassword,
-      role: "admin"
-    });
-
-    res.status(201).json({
-      message: "Admin account created",
-      user: {
-        id: admin._id,
-        name: admin.name,
-        email: admin.email,
-        role: admin.role
-      }
-    });
 
   } catch (error) {
     res.status(500).json({
