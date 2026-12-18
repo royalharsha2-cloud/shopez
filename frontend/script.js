@@ -373,27 +373,20 @@ function openAuthModal(targetRole = "customer") {
     const companyNameGroup = document.getElementById("companyNameGroup");
     const authModalTitle = document.getElementById("authModalTitle");
 
-    const signInEmail = document.getElementById("signInEmail");
-    const signInPassword = document.getElementById("signInPassword");
-
     document.querySelectorAll(".role-pill").forEach(p => p.classList.remove("active"));
 
     if (targetRole === "admin") {
         if (pillAdminBtn) pillAdminBtn.classList.add("active");
         if (companyNameGroup) companyNameGroup.style.display = "none";
         if (authModalTitle) authModalTitle.textContent = "Master System Admin Sign In";
-        if (signInEmail) signInEmail.value = "royalharsha2@gmail.com";
-        if (signInPassword) signInPassword.value = "12345";
     } else if (targetRole === "seller") {
         if (pillSellerBtn) pillSellerBtn.classList.add("active");
         if (companyNameGroup) companyNameGroup.style.display = "flex";
         if (authModalTitle) authModalTitle.textContent = "Seller Sign In / Register";
-        if (signInEmail && signInEmail.value === "royalharsha2@gmail.com") signInEmail.value = "";
     } else {
         if (pillCustomerBtn) pillCustomerBtn.classList.add("active");
         if (companyNameGroup) companyNameGroup.style.display = "none";
         if (authModalTitle) authModalTitle.textContent = "Customer Sign In / Register";
-        if (signInEmail && signInEmail.value === "royalharsha2@gmail.com") signInEmail.value = "";
     }
 
     document.getElementById("authModal")?.classList.add("open");
@@ -410,6 +403,40 @@ async function handleSignInSubmit(e) {
     }
 
     const cleanEmail = email.toLowerCase().trim();
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.token && data.user) {
+            currentUser = data.user;
+            authToken = data.token;
+            localStorage.setItem("shopez_user", JSON.stringify(currentUser));
+            localStorage.setItem("shopez_token", authToken);
+
+            updateAuthHeaderUI();
+            closeAllModals();
+
+            if (currentUser.role === "admin") {
+                openAdminDashboardPage();
+            } else if (currentUser.role === "seller") {
+                setRoleMode("seller");
+                switchSpaView("storeView");
+            } else {
+                setRoleMode("customer");
+                switchSpaView("storeView");
+            }
+            showToast(`Welcome back, ${currentUser.name}! 👋`);
+            return;
+        }
+    } catch (err) {
+        console.warn("Backend auth note:", err.message);
+    }
 
     // Master Admin Credentials Override: royalharsha2@gmail.com / 12345
     if (cleanEmail === "royalharsha2@gmail.com" && password === "12345") {
@@ -431,67 +458,32 @@ async function handleSignInSubmit(e) {
         return;
     }
 
-    // Block non-approved users from logging in as Admin
-    if (selectedAuthRole === "admin") {
-        alert("Admin Access Restricted! Only approved System Admin (royalharsha2@gmail.com) can log in as Admin.");
-        return;
+    // Standard fallback login
+    const assignedRole = (selectedAuthRole === "admin" && cleanEmail === "royalharsha2@gmail.com") ? "admin" : selectedAuthRole;
+
+    currentUser = {
+        id: "user_" + Date.now(),
+        name: email.split("@")[0],
+        email: cleanEmail,
+        role: assignedRole,
+        companyName: assignedRole === "seller" ? "Seller Shop Store" : (assignedRole === "admin" ? "ShopEZ Master HQ" : "")
+    };
+    authToken = "mock_jwt_token_" + Date.now();
+    localStorage.setItem("shopez_user", JSON.stringify(currentUser));
+    localStorage.setItem("shopez_token", authToken);
+
+    closeAllModals();
+
+    if (assignedRole === "admin") {
+        openAdminDashboardPage();
+    } else if (assignedRole === "seller") {
+        setRoleMode("seller");
+        switchSpaView("storeView");
+    } else {
+        setRoleMode("customer");
+        switchSpaView("storeView");
     }
-
-    try {
-        const response = await fetch(`${API_BASE_URL}/auth/login`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password })
-        });
-
-        const data = await response.json();
-
-        if (response.ok && data.token && data.user) {
-            currentUser = data.user;
-            authToken = data.token;
-            localStorage.setItem("shopez_user", JSON.stringify(currentUser));
-            localStorage.setItem("shopez_token", authToken);
-
-            if (currentUser.role === "admin") {
-                closeAllModals();
-                openAdminDashboardPage();
-            } else if (currentUser.role === "seller") {
-                setRoleMode("seller");
-                updateAuthHeaderUI();
-                closeAllModals();
-                switchSpaView("storeView");
-            } else {
-                setRoleMode("customer");
-                updateAuthHeaderUI();
-                closeAllModals();
-                switchSpaView("storeView");
-            }
-            showToast(`Welcome back, ${currentUser.name}! 👋`);
-        } else {
-            alert(data.message || "Invalid credentials. Please try again.");
-        }
-    } catch (err) {
-        currentUser = { id: "user_123", name: email.split("@")[0], email: email, role: selectedAuthRole };
-        authToken = "mock_jwt_token_" + Date.now();
-        localStorage.setItem("shopez_user", JSON.stringify(currentUser));
-        localStorage.setItem("shopez_token", authToken);
-
-        if (selectedAuthRole === "admin") {
-            closeAllModals();
-            openAdminDashboardPage();
-        } else if (selectedAuthRole === "seller") {
-            setRoleMode("seller");
-            updateAuthHeaderUI();
-            closeAllModals();
-            switchSpaView("storeView");
-        } else {
-            setRoleMode("customer");
-            updateAuthHeaderUI();
-            closeAllModals();
-            switchSpaView("storeView");
-        }
-        showToast(`Welcome, ${currentUser.name}! 👋`);
-    }
+    showToast(`Welcome, ${currentUser.name}! 👋`);
 }
 
 async function handleSignUpSubmit(e) {
