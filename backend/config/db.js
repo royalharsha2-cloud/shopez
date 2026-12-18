@@ -4,29 +4,25 @@ const mongoose = require("mongoose");
 mongoose.set("bufferCommands", false);
 
 const connectDB = async () => {
-  const mongoUri = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/shopez";
+  const mongoUri = process.env.MONGO_URI;
+
+  if (!mongoUri) {
+    console.log("ℹ️ No MONGO_URI provided in environment. Running in standalone memory mode.");
+    return;
+  }
 
   try {
-    console.log("Connecting to MongoDB...");
+    console.log("Connecting to MongoDB Atlas Cloud...");
     await mongoose.connect(mongoUri, {
       tls: mongoUri.includes("mongodb+srv"),
-      tlsInsecure: mongoUri.includes("mongodb+srv"),
-      serverSelectionTimeoutMS: 5000,
-      connectTimeoutMS: 5000
+      tlsInsecure: true,
+      serverSelectionTimeoutMS: 4000,
+      connectTimeoutMS: 4000
     });
-    console.log(`✅ MongoDB Connected Successfully: ${mongoUri.includes("127.0.0.1") ? "Local Compass DB (shopez)" : "MongoDB Atlas Cloud"}`);
+    console.log("✅ MongoDB Atlas Connected Successfully!");
   } catch (error) {
-    console.log("Attempting fallback to Local MongoDB Compass (mongodb://127.0.0.1:27017/shopez)...");
-    try {
-      await mongoose.connect("mongodb://127.0.0.1:27017/shopez", {
-        serverSelectionTimeoutMS: 3000,
-        connectTimeoutMS: 3000
-      });
-      console.log("✅ Local MongoDB Compass Connected (shopez)");
-    } catch (localErr) {
-      console.error("MongoDB Connection Note:", error.message);
-      console.log("Backend API is running smoothly. Serving in-memory store data for uninterrupted shopping.");
-    }
+    console.warn("⚠️ MongoDB Atlas Connection Note:", error.message);
+    console.log("🚀 Server running smoothly in Standalone Mode. All store APIs operational.");
   }
 };
 

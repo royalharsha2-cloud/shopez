@@ -25,11 +25,14 @@ app.get("/", (req, res) => {
     res.sendFile(path.join(frontendPath, "index.html"));
 });
 
-// Health & Status check endpoint
+// Health & Status check endpoints for Render / Cloud deployment
+app.get("/healthz", (req, res) => res.status(200).send("OK"));
+app.get("/health", (req, res) => res.status(200).send("OK"));
+
 app.get("/api-status", (req, res) => {
     res.status(200).json({
         project: "Shop EZ",
-        message: "Flipkart E-Commerce Server is online and operational",
+        message: "ShopEZ E-Commerce Server is online and operational",
         status: "Success",
         apiKey: "shopez_api_key_2026",
         timestamp: new Date().toISOString()
